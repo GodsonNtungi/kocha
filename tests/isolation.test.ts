@@ -11,6 +11,8 @@ const anon = () => createClient(url, publishable, { auth: { persistSession: fals
 
 type Founder = { id: string; email: string; db: SupabaseClient }
 
+const created: string[] = []
+
 async function founder(label: string): Promise<Founder> {
   const email = `iso-${label}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@kocha.test`
   const { data, error } = await admin.auth.admin.createUser({ email, email_confirm: true })
@@ -19,6 +21,7 @@ async function founder(label: string): Promise<Founder> {
   const db = anon()
   const { error: e2 } = await db.auth.verifyOtp({ email, token: link.properties!.email_otp, type: 'email' })
   if (e2) throw e2
+  created.push(data.user.id)
   return { id: data.user.id, email, db }
 }
 
@@ -48,8 +51,12 @@ beforeAll(async () => {
   await admin.from('usage_events').insert({ user_id: a.id, kind: 'chat', model: 'fake-coach', input_tokens: 10 })
 })
 
+// runs even when a test fails, so no test account or reserved spend is left behind
 afterAll(async () => {
-  for (const f of [a, b]) if (f) await admin.auth.admin.deleteUser(f.id)
+  for (const id of created) {
+    await admin.from('usage_events').delete().eq('user_id', id)
+    await admin.auth.admin.deleteUser(id)
+  }
 })
 
 describe('user B cannot read user A', () => {

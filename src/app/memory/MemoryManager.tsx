@@ -86,7 +86,7 @@ function MemoryRow({ row, onChange, onDelete }: { row: Row; onChange: (r: Row) =
           </select>
         )}
         {row.kind === 'commitment' && (
-          <label style={{ display: 'contents', fontWeight: 400 }}>
+          <label className="due">
             <span>Due</span>
             <input type="date" aria-label="Due date" value={row.due_date ?? ''} disabled={busy}
               onChange={(e) => save({ due_date: e.target.value || null })} />

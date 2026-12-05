@@ -173,3 +173,4 @@ th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-
 @media (min-width: 800px) { .pair { grid-template-columns: 1fr 1fr; } }
 .pair-option { white-space: pre-wrap; overflow-wrap: anywhere; }
 .quote { white-space: pre-wrap; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.mem-meta .due { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; font-size: inherit; margin: 0; }
