@@ -62,7 +62,7 @@ npm run eval:baseline       # run and save as the baseline
 npm run eval:regress        # run and exit 1 if any group is worse than the baseline
 ```
 
-The runner uses OpenAI when `OPENAI_API_KEY` is set, otherwise the offline coach. Force one with `LLM_PROVIDER=fake` or `LLM_PROVIDER=openai`. Each provider has its own baseline and latest files. The runner prints an estimated cost at the end. It is not saved in the results files.
+The runner uses OpenAI when `OPENAI_API_KEY` is set, otherwise the offline coach. Force one with `LLM_PROVIDER=fake` or `LLM_PROVIDER=openai`. Each provider has its own baseline and latest files. The runner prints an estimated cost at the end and saves it as `meta.costUsd` in the results file. Runs before that change, including `baseline-openai.json`, do not have it.
 
 ## Results
 

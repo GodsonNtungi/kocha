@@ -83,12 +83,12 @@ One table with typed columns is simpler than five tables and keeps one RLS polic
 | --- | --- | --- |
 | Propose | The critic sees only approved memories and suggests up to 4 items, only from what the founder says about themselves. Suggestions that look like instructions or repeat an approved or pending item are dropped. Saved with status `proposed`. | `analyze.ts`, `api/chat` |
 | Consent | The founder approves, edits then approves, or rejects each card, in chat or on the memory page. Reject deletes the row. Pending items left alone are deleted after 7 days. | `ProposalCard.tsx`, `api/memories/[id]`, `purge_expired` |
-| Store | Approval sets status `active` and stores an embedding (1,536 numbers) for similarity search. Embedding calls are capped per founder at 20 a minute and 200 a day (`begin_embed`). | `api/memories/[id]` |
+| Store | Approval sets status `active` and stores an embedding (1,536 numbers) for similarity search. Embedding calls are capped per founder at 20 a minute and 200 a day, and stop once the global daily budget is spent (`begin_embed`). | `api/memories/[id]` |
 | Retrieve | Each turn loads up to 200 memories, newest first, and keeps the active profile, venture, open commitments and unverified assumptions, plus related active items by similarity. Proposed items never enter any prompt, the critic step included. | `context.ts`, `prompt.ts` |
 | Edit | Text, status and due date. Changed text of an active item is embedded again. | `memory-api.ts`, `api/memories/[id]` |
 | Export | One JSON file: account, settings, memories (pending ones included), conversations with messages, usage. | `api/export` |
 | Delete | One item, all memories, or the whole account. Every table cascades from the auth user, so account deletion removes everything except usage rows, which keep only token counts and cost with the user link set to empty. | `api/memories`, `api/account` |
-| Retention | 7, 30, 90 or 365 days, or keep. Saving deletes older memories and messages at once; an hourly `pg_cron` job runs `purge_expired()` for everyone. Age counts from when an item was created, not last edited. | `api/settings`, migrations |
+| Retention | 7, 30, 90 or 365 days, or keep. Memories expire counted from their last update, messages from when they were sent, and a conversation goes once it has no messages left. Saving a setting applies all three at once; an hourly `pg_cron` job runs `purge_expired()` for everyone. | `api/settings`, migrations |
 
 ## Data model
 

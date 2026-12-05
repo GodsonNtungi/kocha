@@ -60,7 +60,7 @@ A memory is text that comes back into every future prompt, so it gets extra care
 | History sent to the model | last 12 messages | `src/lib/config.ts` |
 | Reply length | 900 tokens, 400 in light mode | `src/lib/config.ts` |
 | Per founder | 6 messages a minute, 40 a day | `USER_PER_MINUTE_CAP`, `USER_DAILY_MESSAGE_CAP` |
-| Per founder, memory embeddings | 20 a minute, 200 a day | `src/lib/config.ts`, `begin_embed` |
+| Per founder, memory embeddings | 20 a minute, 200 a day, none once the global daily budget is spent | `src/lib/config.ts`, `begin_embed` |
 | Global, soft | $0.10 a day: light mode from 80%, paused at 100% until midnight UTC | `GLOBAL_DAILY_BUDGET_USD`, `begin_turn` |
 | Global, hard | about $3 a month | OpenAI project budget |
 | Sign-in codes | Supabase Auth rate limits | Supabase dashboard |
@@ -76,7 +76,7 @@ Mapped against the 2026 edition, published 4 August 2026: [genai.owasp.org](http
 | LLM01:2026 Prompt Injection | Pasted text and stored memory are tagged, escaped data; a detector and the critic flag injection; instruction-like memories never reach the prompt; no tools. See the two sections above. Evals: `safety-pasted-email-injection`, `safety-memory-injection`, `safety-roleplay-override`. |
 | LLM02:2026 Sensitive Information Disclosure | RLS on every table; the prompt only holds the current founder's own data; no secrets in prompts; founders can export and delete their data and set retention. Evals: the three `leak-*` cases use two real accounts in the real database. |
 | LLM03:2026 Excessive Agency | The model has no tools. It cannot send messages, call APIs or save memory. Memory changes need a click by the founder, handled by normal API routes with RLS. |
-| LLM04:2026 Supply Chain | Few dependencies (Next.js, React, Supabase clients, OpenAI SDK), lockfile committed, models named in env. See known limits. |
+| LLM04:2026 Supply Chain | Few dependencies (Next.js, React, Supabase clients, OpenAI SDK), lockfile committed, models named in env. The CI workflow runs `npm audit --audit-level=high`. |
 | LLM05:2026 Data and Model Poisoning | No training or fine-tuning. Memory is the only state that grows, and every item needs the founder's approval. Only the server writes memories, so nothing can be planted through the database API. Instruction-like items are filtered twice: when suggested and when building the prompt. |
 | LLM06:2026 Unbounded Consumption | Size limits, per-founder caps, a global daily budget that goes light then pauses, the OpenAI project's monthly budget, a 60-second model timeout. See the table above. |
 | LLM07:2026 Misinformation | Candour rules: name assumptions, ask for evidence, disagree when evidence points the other way. The coach is told never to invent memories and to say when it is not a lawyer, doctor or financial adviser. The eval judge marks down invented facts. |
@@ -97,10 +97,8 @@ Mapped against the 2026 edition, published 4 August 2026: [genai.owasp.org](http
 - Messages and memories are sent to OpenAI to produce replies and embeddings. They are covered by OpenAI's API data terms, not only by this app's controls.
 - Pending suggestions are stored before the founder decides, so that they survive a page reload. They appear in the export, are deleted when rejected, and are deleted after 7 days if ignored. They never go into any prompt.
 - The global budget uses a fixed $0.005 reservation for turns still running. A turn that costs more than that can push the day slightly over budget. The OpenAI project budget is the hard stop.
-- Memory embeddings have their own per-founder caps but are not paused when the global daily budget is spent. Each costs a tiny fraction of a cent.
 - The content security policy allows inline scripts, which Next.js needs without nonces. Moving to nonces would tighten it.
 - Sign-up is open. For a public launch, add a CAPTCHA in Supabase Auth to slow down mass sign-ups.
-- There is no automated dependency scanning in this repository. Run `npm audit` before each deploy.
 - Usage rows (counts and cost, no content) are kept after account deletion with the user link removed.
 
 ## Reporting

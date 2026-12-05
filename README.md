@@ -62,6 +62,8 @@ All settings are listed with comments in [.env.example](.env.example).
 
 Browser tests always use the offline coach, so they are free and give the same result every time. The first `npm run test:e2e` needs `npx playwright install chromium`.
 
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, Vitest and the database tests against a Supabase stack started in CI, with the offline coach, plus `npm audit --audit-level=high`.
+
 ## Deploy to Vercel and Supabase
 
 Do these in order. Plan for about 45 minutes.
