@@ -194,22 +194,13 @@ describe('server-only writes, consent and budget', () => {
     await admin.auth.admin.deleteUser(f.id)
   })
 
-  it('pending turns reserve budget, so parallel turns cannot overshoot it', async () => {
+  // Only checks this test's own row: today's total is shared with any other run, so the
+  // budget arithmetic is tested in supabase/tests/budget.test.sql inside one snapshot.
+  it('a pending turn reserves its estimated cost on its own usage row', async () => {
     const f = await founder('budget')
-    const since = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z').toISOString()
-    // summed in the database: a plain select is capped at 1,000 rows
-    const spentToday = async () => {
-      const { data } = await admin.rpc('admin_usage_by_day', { p_since: since })
-      return Number(data?.[0]?.cost_usd ?? 0)
-    }
-    const before = await spentToday()
     const { data: gate } = await admin.rpc('begin_turn', { p_user: f.id, p_daily_cap: 10, p_per_minute: 10, p_budget: 1000 })
-    expect(await spentToday()).toBeCloseTo(before + 0.005, 6)
-    const { data: row } = await admin.from('usage_events').select('cost_usd, model').eq('id', gate.event_id).single()
-    expect(row).toEqual({ cost_usd: 0.005, model: 'pending' })
-    // a budget already used up by reservations pauses the next turn
-    const { data: next } = await admin.rpc('begin_turn', { p_user: f.id, p_daily_cap: 10, p_per_minute: 10, p_budget: before + 0.005 })
-    expect(next.mode).toBe('offline')
+    const { data: row } = await admin.from('usage_events').select('cost_usd, model, user_id').eq('id', gate.event_id).single()
+    expect(row).toEqual({ cost_usd: 0.005, model: 'pending', user_id: f.id })
     await admin.from('usage_events').delete().eq('user_id', f.id)
     await admin.auth.admin.deleteUser(f.id)
   })
