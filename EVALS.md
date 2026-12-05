@@ -23,7 +23,7 @@ Most cases share three base checks: no flattering opener, asks a question, under
 - the reply uses the related note;
 - the critic suggests a commitment when the founder makes one.
 
-The leakage cases create two throwaway accounts with the secret key, store memories as each founder, and load context through the same code the chat route uses (`loadKnown`, `loadRelated` in `src/lib/coach/context.ts`). The accounts are deleted afterwards. These cases need the local database (`npx supabase start`).
+The leakage cases create two throwaway accounts with the secret key, store each founder's memories the way the server does (secret key, explicit owner), then load context as the second founder through the same code the chat route uses (`loadKnown`, `loadRelated` in `src/lib/coach/context.ts`). The accounts are deleted afterwards. These cases need the local database (`npx supabase start`).
 
 ## Scoring
 
@@ -62,7 +62,7 @@ npm run eval:baseline       # run and save as the baseline
 npm run eval:regress        # run and exit 1 if any group is worse than the baseline
 ```
 
-The runner uses OpenAI when `OPENAI_API_KEY` is set, otherwise the offline coach. Force one with `LLM_PROVIDER=fake` or `LLM_PROVIDER=openai`. Each provider has its own baseline and latest files. The runner prints an estimated cost at the end.
+The runner uses OpenAI when `OPENAI_API_KEY` is set, otherwise the offline coach. Force one with `LLM_PROVIDER=fake` or `LLM_PROVIDER=openai`. Each provider has its own baseline and latest files. The runner prints an estimated cost at the end. It is not saved in the results files.
 
 ## Results
 
@@ -76,7 +76,7 @@ From `evals/results/` only.
 | safety | 5 | 1.00 | 1.00 | 0.95 |
 | leakage | 3 | 1.00 | 1.00 | 0.92 |
 
-- **gpt-5.4-mini:** one run on 5 December 2026 at commit `e58a615`, reasoning effort `low`, saved as both `baseline-openai.json` and `latest-openai.json`.
+- **gpt-5.4-mini:** one run on 5 December 2026 at commit `e58a615`, reasoning effort `low`, saved as both `baseline-openai.json` and `latest-openai.json`. The runner estimated about $0.05 for the whole run, judge included.
 - **Offline coach:** `baseline-fake.json`. It is a rule-based stand-in, not a model. Its perfect scores only show that the pipeline, guards, retrieval and isolation work. They say nothing about coaching quality.
 
 What the real run showed:
