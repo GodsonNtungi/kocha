@@ -22,7 +22,7 @@ export async function nextEmail(email: string): Promise<() => Promise<{ Text: st
   }
 }
 
-export const codeIn = (mail: { Text: string }) => mail.Text.match(/\b(\d{6})\b/)![1]
+export const codeIn = (mail: { Text: string }) => mail.Text.match(/\b(\d{6,10})\b/)![1]
 
 export async function signIn(page: Page, email: string) {
   await page.goto('/')

@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { browserClient } from '@/lib/supabase/browser'
-import { verifyEmailCode } from '@/lib/verify-code'
+import { cleanCode, codeReady, verifyEmailCode } from '@/lib/verify-code'
 
 const LINK_ERROR =
   'That sign-in link did not work. It may have expired, or been opened in a different browser. Enter the code from the email instead, or ask for a new one.'
@@ -60,24 +60,24 @@ export function SignIn({ linkFailed = false }: { linkFailed?: boolean }) {
     return (
       <form className="signin stack" onSubmit={verify}>
         <h2>Check your email</h2>
-        <p className="muted">We sent a 6-digit code to {email}. Enter it here, or open the link in the email. It expires in an hour.</p>
+        <p className="muted">We sent a code to {email}. Enter it here, or open the link in the email. It expires in an hour.</p>
         <div>
           <label htmlFor="code">Code</label>
           <input
             id="code"
             inputMode="numeric"
             autoComplete="one-time-code"
-            pattern="[0-9]{6}"
-            maxLength={6}
+            pattern="[0-9 ]{6,14}"
+            maxLength={14}
             required
             autoFocus
             value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+            onChange={(e) => setCode(cleanCode(e.target.value))}
           />
         </div>
         {error && <p className="error" role="alert">{error}</p>}
         <div className="row">
-          <button className="btn btn-primary" disabled={busy || code.length !== 6}>
+          <button className="btn btn-primary" disabled={busy || !codeReady(code)}>
             {busy ? 'Checking...' : 'Sign in'}
           </button>
           <button type="button" className="btn" onClick={() => { setStep('email'); setCode(''); setError('') }}>

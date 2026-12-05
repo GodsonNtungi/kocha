@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { describe, expect, it } from 'vitest'
-import { verifyEmailCode } from '@/lib/verify-code'
+import { cleanCode, codeReady, verifyEmailCode } from '@/lib/verify-code'
 
 function fakeClient(accepts: string[]) {
   const calls: string[] = []
@@ -31,5 +31,17 @@ describe('verifyEmailCode', () => {
   it('still fails for a wrong code', async () => {
     const { client } = fakeClient([])
     expect((await verifyEmailCode(client, 'a@b.c', '000000')).error).not.toBeNull()
+  })
+})
+
+describe('code input', () => {
+  it('accepts 6 to 10 digits and strips spaces and dashes', () => {
+    expect(cleanCode(' 123 456 ')).toBe('123456')
+    expect(cleanCode('1234-5678')).toBe('12345678')
+    expect(cleanCode('123456789012')).toBe('1234567890')
+    expect(codeReady('12345')).toBe(false)
+    expect(codeReady('123456')).toBe(true)
+    expect(codeReady('12345678')).toBe(true)
+    expect(codeReady('1234567890')).toBe(true)
   })
 })

@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { browserClient } from '@/lib/supabase/browser'
+import { cleanCode, codeReady } from '@/lib/verify-code'
 
 // Turns a guest session into an email account: same user id, so all memory is kept.
 export function GuestBanner() {
@@ -54,9 +55,9 @@ export function GuestBanner() {
         {step === 'code' && (
           <form onSubmit={verify}>
             <label htmlFor="guest-code" className="sr-only">Code from the email</label>
-            <input id="guest-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus placeholder="6-digit code"
-              value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
-            <button className="btn btn-small" disabled={busy || code.length !== 6}>Confirm</button>
+            <input id="guest-code" inputMode="numeric" autoComplete="one-time-code" maxLength={14} required autoFocus placeholder="Code from the email"
+              value={code} onChange={(e) => setCode(cleanCode(e.target.value))} />
+            <button className="btn btn-small" disabled={busy || !codeReady(code)}>Confirm</button>
           </form>
         )}
         {error && <span role="alert">{error}</span>}

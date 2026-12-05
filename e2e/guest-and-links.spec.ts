@@ -113,3 +113,15 @@ test('a user created earlier but never confirmed can ask for a new code and sign
   await signIn(page, email)
   await expect(page.getByText('What are you working on?')).toBeVisible()
 })
+
+test('a code pasted with spaces still works', async ({ page }) => {
+  const email = uniqueEmail('spaces')
+  await page.goto('/')
+  await page.getByLabel('Email').fill(email)
+  const mail = await nextEmail(email)
+  await page.getByRole('button', { name: 'Email me a code' }).click()
+  const code = codeIn(await mail())
+  await page.getByLabel('Code').fill(`${code.slice(0, 3)} ${code.slice(3)}`)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.waitForURL('**/chat')
+})

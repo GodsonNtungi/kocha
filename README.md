@@ -41,7 +41,7 @@ You need Node 22 or newer and Docker.
 3. `npm run env:local` writes `.env.local` with the local Supabase URL and keys. It keeps any values you already set there.
 4. Optional: add `OPENAI_API_KEY=...` to `.env.local`. Without a key, a rule-based offline coach replies, so every feature still works at no cost.
 5. `npm run dev` and open http://localhost:3000
-6. Sign in with any email. Read the 6-digit code in the local mail catcher at http://127.0.0.1:54324
+6. Sign in with any email. Read the code in the local mail catcher at http://127.0.0.1:54324
 
 `admin@kocha.test` is the local admin. Change `ADMIN_EMAILS` in `.env.local` to use your own email.
 
@@ -81,7 +81,7 @@ Do these in order. Plan for about 45 minutes.
 1. Create a project at supabase.com. Pick a region near your users.
 2. From this folder run `npx supabase login`, then `npx supabase link --project-ref <your-project-ref>`, then `npx supabase db push`. This creates the tables, policies, functions, and the hourly job (pg_cron) that deletes data past each founder's chosen retention.
 3. Authentication, URL configuration: set Site URL to your Vercel URL, for example `https://kocha.vercel.app`, and add it to Redirect URLs. If you use Vercel preview deployments, also add `https://*-<your-vercel-team>.vercel.app/**`.
-4. Authentication, email templates: paste `supabase/templates/code.html` into "Magic link" and "Confirm signup", and `supabase/templates/email-change.html` into "Change email address". The sign-in email holds a 6-digit code and a link to `/auth/callback?token_hash=...`, which works in any browser. Default Supabase links (`?code=`) also work, but only in the browser that asked for them.
+4. Authentication, email templates: paste `supabase/templates/code.html` into "Magic link" and "Confirm signup", and `supabase/templates/email-change.html` into "Change email address". The sign-in email holds a code (6 to 10 digits, set by "Email OTP length") and a link to `/auth/callback?token_hash=...`, which works in any browser. Default Supabase links (`?code=`) also work, but only in the browser that asked for them.
 5. Authentication, sign-in providers: turn on "Allow anonymous sign-ins" for guest mode, and keep "Confirm email" on so a guest has to prove an email before it is added. New guest sessions are capped at 30 an hour in the database; change the `guest_signups_per_hour` row in `app_limits` to tune it.
 6. Authentication, SMTP: add a real email provider for anything beyond a demo. The built-in sender allows only a few emails an hour.
 7. Project Settings, API keys: copy the project URL, the publishable key and a secret key.
