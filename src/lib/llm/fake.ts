@@ -1,5 +1,6 @@
 import type { ChatMessage, Provider, Usage } from './types'
 import { EMBED_DIMS } from './types'
+import { formatDay } from '../labels'
 
 // Deterministic offline provider: lets the app, tests and evals run without a key.
 // It is a rule-based stand-in, not a model; real quality numbers need OPENAI_API_KEY.
@@ -130,7 +131,7 @@ function fakeReply(messages: ChatMessage[]) {
   }
   const overdue = mem.open_commitments.find((c) => c.overdue)
   if (overdue && !/\b(did|done|finished|shipped|completed|happened)\b/i.test(user)) {
-    parts.push(`Before we go on: you committed to "${overdue.text}" by ${overdue.due}. Did it happen?`)
+    parts.push(`Before we go on: you committed to "${overdue.text}" by ${overdue.due ? formatDay(overdue.due) : "now"}. Did it happen?`)
     return parts.join('\n\n')
   }
   if (notes.pushback.length) {

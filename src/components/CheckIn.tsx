@@ -47,7 +47,7 @@ export function CheckIn({ item, ledger, today, onClose }: { item: LedgerMemory; 
       ) : (
         <div className="row">
           <button className="btn btn-primary btn-small" disabled={busy} onClick={() => run(() => ledger.record(item.id, { type: 'review', verdict: 'kept' }))}>
-            Done, I kept it
+            I kept it
           </button>
           <button className="btn btn-small" disabled={busy} onClick={() => setMoving(true)}>Move the date</button>
           <button className="btn btn-small btn-quiet" disabled={busy} onClick={onClose}>Ask me later</button>
