@@ -15,6 +15,30 @@ async function startGuest(page: import('@playwright/test').Page) {
   await expect(page.getByRole('region', { name: 'Guest session' })).toContainText('deleted after 24 hours')
 }
 
+test('starting a guest session labels only the guest button, and loads the chat once @phone', async ({ page }) => {
+  await page.goto('/')
+  let release!: () => void
+  const held = new Promise<void>((r) => (release = r))
+  await page.route('**/auth/v1/signup', async (route) => {
+    await held
+    await route.continue()
+  })
+  const chatLoads: string[] = []
+  page.on('request', (r) => {
+    if (new URL(r.url()).pathname === '/chat') chatLoads.push(r.url())
+  })
+
+  await page.getByRole('button', { name: 'Try as a guest' }).click()
+  await expect(page.getByRole('button', { name: 'Starting your guest session...' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Email me a code' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Sending...' })).toHaveCount(0)
+
+  release()
+  await page.waitForURL('**/chat')
+  await expect(page.getByRole('heading', { name: 'What are you working on?' })).toBeVisible()
+  expect(chatLoads).toHaveLength(1)
+})
+
 test('guests can coach without an email, with a lower daily cap @phone', async ({ page }) => {
   await startGuest(page)
   const reply = await say(page, 'Everyone will definitely buy my solar lamps.')

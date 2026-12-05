@@ -13,47 +13,48 @@ export function SignIn({ linkFailed = false }: { linkFailed?: boolean }) {
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [step, setStep] = useState<'email' | 'code'>('email')
-  const [busy, setBusy] = useState(false)
+  // which action is in flight, so only that button changes its label
+  const [pending, setPending] = useState<'email' | 'code' | 'guest' | null>(null)
+  const busy = pending !== null
   const [error, setError] = useState(linkFailed ? LINK_ERROR : '')
 
   async function sendCode(e: React.FormEvent) {
     e.preventDefault()
-    setBusy(true)
+    setPending('email')
     setError('')
     const { error } = await browserClient().auth.signInWithOtp({
       email: email.trim(),
       options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/auth/callback` },
     })
-    setBusy(false)
+    setPending(null)
     if (error) setError(error.status === 429 ? 'Too many tries. Wait a minute and try again.' : 'Could not send the code. Check the address and try again.')
     else setStep('code')
   }
 
   async function verify(e: React.FormEvent) {
     e.preventDefault()
-    setBusy(true)
+    setPending('code')
     setError('')
     const { error } = await verifyEmailCode(browserClient(), email.trim(), code.trim())
     if (error) {
-      setBusy(false)
+      setPending(null)
       setError('That code did not work. Check it, or ask for a new one.')
       return
     }
+    // a plain navigation already renders /chat with the new session; a refresh on top renders it twice
     router.replace('/chat')
-    router.refresh()
   }
 
   async function guest() {
-    setBusy(true)
+    setPending('guest')
     setError('')
     const { error } = await browserClient().auth.signInAnonymously()
     if (error) {
-      setBusy(false)
+      setPending(null)
       setError('Guest sessions are paused for now. Sign in with your email instead.')
       return
     }
     router.replace('/chat')
-    router.refresh()
   }
 
   if (step === 'code') {
@@ -78,7 +79,7 @@ export function SignIn({ linkFailed = false }: { linkFailed?: boolean }) {
         {error && <p className="error" role="alert">{error}</p>}
         <div className="row">
           <button className="btn btn-primary" disabled={busy || !codeReady(code)}>
-            {busy ? 'Checking...' : 'Sign in'}
+            {pending === 'code' ? 'Checking...' : 'Sign in'}
           </button>
           <button type="button" className="btn" onClick={() => { setStep('email'); setCode(''); setError('') }}>
             Use another email
@@ -99,12 +100,12 @@ export function SignIn({ linkFailed = false }: { linkFailed?: boolean }) {
         </div>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn btn-primary" disabled={busy}>
-          {busy ? 'Sending...' : 'Email me a code'}
+          {pending === 'email' ? 'Sending...' : 'Email me a code'}
         </button>
       </form>
       <div className="guest">
         <button type="button" className="btn" disabled={busy} onClick={guest}>
-          Try as a guest
+          {pending === 'guest' ? 'Starting your guest session...' : 'Try as a guest'}
         </button>
         <p className="muted small">No email needed. Guest data is deleted after 24 hours.</p>
       </div>

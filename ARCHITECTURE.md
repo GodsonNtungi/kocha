@@ -2,6 +2,8 @@
 
 One Next.js app on Vercel, one Supabase project (auth and Postgres with pgvector), and OpenAI behind a small provider interface. There is no other backend.
 
+The server functions run in Vercel's Dublin region (`vercel.json`), next to the Supabase project in eu-west-1. A page like `/chat` makes several auth and database calls in a row, so a function on the other side of the Atlantic adds about a second to every page.
+
 ```mermaid
 flowchart LR
   B[Browser / installed PWA] -->|sign in with email code| SA[Supabase Auth]

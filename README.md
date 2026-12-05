@@ -87,7 +87,7 @@ Do these in order. Plan for about 45 minutes.
 
 ### 2. Supabase project
 
-1. Create a project at supabase.com. Pick a region near your users.
+1. Create a project at supabase.com. Pick a region near your users, and set the matching Vercel function region in `vercel.json` (`dub1` pairs with eu-west-1). Every page makes several database calls, so the two must be close.
 2. From this folder run `npx supabase login`, then `npx supabase link --project-ref <your-project-ref>`, then `npx supabase db push`. This creates the tables, policies, functions, and the hourly job (pg_cron) that deletes data past each founder's chosen retention.
 3. Authentication, URL configuration: set Site URL to your Vercel URL, for example `https://kocha.vercel.app`, and add it to Redirect URLs. If you use Vercel preview deployments, also add `https://*-<your-vercel-team>.vercel.app/**`.
 4. Authentication, email templates: paste `supabase/templates/code.html` into "Magic link" and "Confirm signup", and `supabase/templates/email-change.html` into "Change email address". The sign-in email holds a code (6 to 10 digits, set by "Email OTP length") and a link to `/auth/callback?token_hash=...`, which works in any browser. Default Supabase links (`?code=`) also work, but only in the browser that asked for them.
