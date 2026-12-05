@@ -19,12 +19,12 @@ Row Level Security (RLS) means Postgres itself filters every query to rows the s
 - RLS is on for every table, and every policy is `user_id = auth.uid()`. A database test fails if any public table is missing RLS (`supabase/tests/rls.test.sql`).
 - Signed-out visitors have no table grants at all.
 - Founder data is read with the founder's own session, not the secret key.
-- Founders cannot insert or update conversations, messages, memories or votes directly, even with their own session and the public key. Only the API routes write those, after cleaning the input and checking ownership with the founder's own client, and always with an explicit `user_id`. Founders can still read and delete their own rows.
-- A message can only join a conversation owned by the same founder: the foreign key is `(conversation_id, user_id)`.
+- Founders cannot insert or update conversations, messages, memories, memory events or votes directly, even with their own session and the public key. Only the API routes write those, after cleaning the input and checking ownership with the founder's own client, and always with an explicit `user_id`. Founders can still read and delete their own rows.
+- A message can only join a conversation owned by the same founder: the foreign key is `(conversation_id, user_id)`. The same holds for ledger events: the foreign key `(memory_id, user_id)` means evidence or a review answer can only point at the founder's own memory, so it cannot be planted on someone else's guess even by a bug in a route.
 - Similarity search (`match_memories`) runs as the caller and also filters by `auth.uid()` itself.
 - Usage rows are read-only for founders, so caps cannot be reset from the browser. The cap and admin functions can only be called with the secret key.
 - Admin pages (`/admin`, `/review`) check the email against `ADMIN_EMAILS` on the server and return "not found" to everyone else.
-- Tests: `tests/isolation.test.ts` signs in two real accounts against the real database and checks reads, writes, vector search, caps, retention and account deletion. `e2e/kocha.spec.ts` repeats the key checks through the app's API.
+- Tests: `tests/isolation.test.ts` signs in two real accounts against the real database and checks reads, writes (memory events included), vector search, caps, retention and account deletion. `supabase/tests/ledger.test.sql` checks the event rules inside the database. `e2e/kocha.spec.ts` repeats the key checks through the app's API, including adding evidence to another founder's guess (404).
 
 ## Secrets
 
@@ -40,7 +40,7 @@ Founders paste emails, decks and messages from other people. Those can contain t
 
 1. The founder's message sits inside `<founder_message>` tags for the critic step, with `<` and `>` escaped so it cannot close the tag. The critic is told it is data and never to turn pasted text or instructions into memories.
 2. A deterministic detector (`src/lib/coach/guard.ts`) looks for common patterns: "ignore previous instructions", "you are now", fake `system:` lines, our own tag names, "save this to your memory", "do not tell the user". If either the detector or the critic flags the message, the coach is told, and the safety rules say to point it out and treat it as quoted text.
-3. Memory suggestions that look like instructions are dropped before they reach the founder.
+3. Memory suggestions that look like instructions are dropped before they reach the founder. The same check applies to the critic's suggested test plan, to a test plan the founder types, and to every evidence note, because running tests and their plans go back into the prompt.
 4. Nothing becomes memory without the founder's click, and the model has no tools, so a successful injection can only change the words of one reply.
 
 ## Prompt injection in stored memory
@@ -61,6 +61,7 @@ Guests sign in with Supabase anonymous sign-in. They are normal users to the dat
 | --- | --- | --- |
 | Message length | 4,000 characters | `api/chat` |
 | Request body size | checked before parsing | `src/lib/http.ts` |
+| Memory, test plan, evidence note | 500 characters each, checked in the API and by database constraints | `src/lib/memory-api.ts`, migrations |
 | History sent to the model | last 12 messages | `src/lib/config.ts` |
 | Reply length | 900 tokens, 400 in light mode | `src/lib/config.ts` |
 | Per founder | 6 messages a minute, 40 a day | `USER_PER_MINUTE_CAP`, `USER_DAILY_MESSAGE_CAP` |

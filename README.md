@@ -1,29 +1,38 @@
 # Kocha
 
-Kocha (Kiswahili for "coach") is an AI coach for early-stage founders. It remembers who you are, what you are building, what you promised to do and which beliefs you have not tested yet, and it brings them up when they matter. It asks questions and pushes back instead of cheering you on. It only remembers what you approve, and you can read, edit, export or delete everything it keeps.
+Kocha (Kiswahili for "coach") is an AI coach for early-stage founders. It helps a founder turn guesses into tested facts and promises into kept commitments. It pushes back when you state a guess as a fact, and every pushback ends in something you can do with one tap: turn the guess into a test, keep a promise with a date, or change it. It tracks each test's evidence and each promise's kept or missed record, asks how it went on the due day, and walks you through a short weekly review. It only remembers what you approve, and you can read, edit, export or delete everything it keeps.
 
 Built with TypeScript, Next.js (App Router), Supabase (email sign-in, Postgres, pgvector, Row Level Security) and OpenAI. It installs on a phone as a Progressive Web App (a website that can be added to the home screen like an app).
 
 ## Screenshots
 
-| Landing | Coach | What Kocha remembers |
+| Talk: what Kocha heard | Turn a guess into a test | Ledger: a test and its evidence |
 | --- | --- | --- |
-| ![Landing page](docs/screenshots/landing-desktop.png) | ![Chat on desktop](docs/screenshots/chat-desktop.png) | ![Memory page](docs/screenshots/memory-desktop.png) |
+| ![Chat with one-tap actions and a check-in](docs/screenshots/chat-desktop.png) | ![Test builder inside the chat](docs/screenshots/chat-test-desktop.png) | ![Ledger with a guess under test](docs/screenshots/ledger-desktop.png) |
 
-| Phone: landing | Phone: chat | Phone: memory |
+| Weekly review | What Kocha remembers | Landing |
 | --- | --- | --- |
-| ![Landing on a phone](docs/screenshots/landing-phone.png) | ![Chat on a phone](docs/screenshots/chat-phone.png) | ![Memory on a phone](docs/screenshots/memory-phone.png) |
+| ![Weekly review card](docs/screenshots/weekly-desktop.png) | ![Memory page](docs/screenshots/memory-desktop.png) | ![Landing page](docs/screenshots/landing-desktop.png) |
 
-| Memory suggestions: approve, edit, reject | Admin: usage and cost | Blind A/B review |
-| --- | --- | --- |
-| ![Approve, edit and reject cards](docs/screenshots/chat-consent-desktop.png) | ![Admin page](docs/screenshots/admin-desktop.png) | ![Review page](docs/screenshots/review-desktop.png) |
+| Phone: talk | Phone: test builder | Phone: ledger | Phone: review |
+| --- | --- | --- | --- |
+| ![Chat on a phone](docs/screenshots/chat-phone.png) | ![Test builder on a phone](docs/screenshots/chat-test-phone.png) | ![Ledger on a phone](docs/screenshots/ledger-phone.png) | ![Review on a phone](docs/screenshots/weekly-phone.png) |
+
+| Phone: landing | Phone: memory | Admin: usage and cost | Blind A/B review |
+| --- | --- | --- | --- |
+| ![Landing on a phone](docs/screenshots/landing-phone.png) | ![Memory on a phone](docs/screenshots/memory-phone.png) | ![Admin page](docs/screenshots/admin-desktop.png) | ![Review page](docs/screenshots/review-desktop.png) |
+
+The design references and the two directions considered are in [docs/design](docs/design/DIRECTIONS.md).
 
 ## Features
 
 - **Coach chat with streamed replies.** Candid by design: candour rules in the prompt, a critic step that reads each message first and notes claims without evidence, and a guard that removes flattering openers from the reply as it streams.
-- **Memory across sessions.** Structured memory (about you, your venture, commitments with due dates and status, assumptions not yet tested) plus similarity search over approved notes with pgvector.
-- **Consent first.** After a message, Kocha suggests up to four things to remember. You approve, edit or reject each one. Suggestions wait as "pending", are never given to the coach until you approve them, and are deleted after 7 days if you do nothing.
-- **You control your data.** The "What Kocha remembers" page lets you edit items, change their status, export everything as JSON, delete one item or all of them, auto-delete after 7, 30, 90 or 365 days, and delete your account.
+- **Talk, then act.** Under each reply, "Kocha heard" lists the guesses and promises in your message. A guess can become a test in one tap: Kocha suggests the result that would prove it wrong, you edit it and pick a verdict date. A promise can be kept with its date or changed first. Words Kocha pushes back on are underlined.
+- **Ledger.** Promises with one-tap ticks and a 14-day kept and missed record. Guesses move through Not tested, Testing, Confirmed and Proved wrong; each has its test, an evidence log ("supports it" or "goes against it") and a meter of how sure you can be.
+- **Check-ins and weekly review.** On or after a promise's due day Kocha asks how it went: kept, move the date (a late move counts as a miss) or ask later. On the review day you pick (Sunday by default), the review page closes every promise and test that reached its date, one card at a time.
+- **Memory across sessions.** Structured memory (about you, your venture, promises, guesses and running tests) plus similarity search over approved notes with pgvector.
+- **Consent first.** After a message, Kocha suggests up to four things to remember. Nothing is kept until you tap an action. Suggestions wait as "pending", are never given to the coach until you approve them, and are deleted after 7 days if you do nothing.
+- **You control your data.** The "What Kocha remembers" page lets you edit items, change their status, export everything as JSON (evidence and review answers included), delete one item or all of them, auto-delete after 7, 30, 90 or 365 days, pick your review day, and delete your account.
 - **Guest mode.** "Try as a guest" starts a session without an email (Supabase anonymous sign-in). Guests get the same isolation, a lower daily cap (10 messages), and a banner saying their data is deleted after 24 hours. Adding an email keeps the same account and all its memory.
 - **Strict isolation.** Row Level Security on every table: the database itself only returns rows that belong to the signed-in founder. The secret key never reaches the browser. Tests prove one founder cannot read or change another founder's data.
 - **LLM security.** Defences against prompt injection in pasted text and in stored memory, plain-text output with a strict content security policy, input size limits and rate limits. See [SECURITY.md](SECURITY.md).
@@ -37,7 +46,7 @@ How it fits together: [ARCHITECTURE.md](ARCHITECTURE.md).
 You need Node 22 or newer and Docker.
 
 1. `npm ci`
-2. `npx supabase start` starts Postgres, auth and a mail catcher in Docker. The first run downloads images and takes a few minutes. It also applies the migration in `supabase/migrations/`.
+2. `npx supabase start` starts Postgres, auth and a mail catcher in Docker. The first run downloads images and takes a few minutes. It also applies the migrations in `supabase/migrations/`.
 3. `npm run env:local` writes `.env.local` with the local Supabase URL and keys. It keeps any values you already set there.
 4. Optional: add `OPENAI_API_KEY=...` to `.env.local`. Without a key, a rule-based offline coach replies, so every feature still works at no cost.
 5. `npm run dev` and open http://localhost:3000
@@ -54,8 +63,8 @@ All settings are listed with comments in [.env.example](.env.example).
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript |
 | `npm test` | Unit tests and real-database isolation tests (Vitest). Needs `npx supabase start`. |
-| `npm run test:db` | Database tests (pgTAP): RLS on every table, no access for signed-out visitors, no direct access to the cap and admin functions |
-| `npm run test:e2e` | Browser tests (Playwright): sign-in by email code, chat, consent, export, delete, isolation, limits, admin, install |
+| `npm run test:db` | Database tests (pgTAP): RLS on every table, no access for signed-out visitors, no direct access to the cap and admin functions, ledger rules (events written only by the server, never across users, purged with retention) |
+| `npm run test:e2e` | Browser tests (Playwright): sign-in by email code, chat, consent, turning a guess into a test, evidence, promise ticks and check-ins, weekly review, review day, export, delete, isolation, limits, admin, install |
 | `npm run eval` | Run the eval set. Uses OpenAI if a key is set, otherwise the offline coach |
 | `npm run eval:regress` | Run evals and fail if any group is worse than the saved baseline |
 | `npm run eval:baseline` | Run evals and save the result as the new baseline |
@@ -122,10 +131,12 @@ Each founder also has `USER_DAILY_MESSAGE_CAP` (default 40 a day) and `USER_PER_
 ## Project layout
 
 ```
-src/app            pages and API route handlers
+src/app            pages (talk, ledger, weekly review, memory, admin) and API route handlers
+src/components     chat actions, ledger rail, guess detail, shared pieces
+src/lib/ledger.ts  kept and missed record, confidence, review queue, date rules
 src/lib/coach      prompt, critic step, guards, memory loading
 src/lib/llm        provider interface, OpenAI and offline providers, pricing
-supabase           migration (schema, RLS, functions), database tests, email template
+supabase           migrations (schema, RLS, functions), database tests, email templates
 evals              cases, judge, runner, saved results
 tests, e2e         Vitest and Playwright tests
 docs/screenshots   screenshots used above

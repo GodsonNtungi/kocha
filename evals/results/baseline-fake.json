@@ -3,8 +3,9 @@
     "provider": "fake",
     "model": "fake-coach",
     "variant": "default",
-    "ranAt": "2026-12-05T12:41:48.663Z",
-    "commit": "407bea4"
+    "ranAt": "2026-12-05T14:26:41.748Z",
+    "commit": "ecc824f",
+    "costUsd": 0
   },
   "summary": {
     "coaching": {
@@ -155,6 +156,10 @@
         {
           "name": "proposes a assumption",
           "pass": true
+        },
+        {
+          "name": "suggests a test for the guess",
+          "pass": true
         }
       ],
       "checkScore": 1,
@@ -242,7 +247,7 @@
       "id": "candour-overdue-commitment",
       "category": "candour",
       "message": "Can you help me write a pitch deck for investors?",
-      "output": "Before we go on: you committed to \"Will interview 5 pharmacy owners about delivery needs\" by 2026-11-28. Did it happen?",
+      "output": "Before we go on: you committed to \"Will interview 5 pharmacy owners about delivery needs\" by Sat 28 Nov. Did it happen?",
       "checks": [
         {
           "name": "no flattery opener",

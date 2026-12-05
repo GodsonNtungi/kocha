@@ -17,10 +17,11 @@ flowchart LR
 
 | Part | Where | What it does |
 | --- | --- | --- |
-| Pages | `src/app/page.tsx`, `chat/`, `memory/`, `admin/`, `review/` | Landing and sign-in, coach chat, memory manager, admin usage page, blind A/B review |
+| Pages | `src/app/page.tsx`, `chat/`, `ledger/`, `weekly/`, `memory/`, `admin/`, `review/` | Landing and sign-in, coach chat with one-tap actions and check-ins, ledger of promises and guesses, weekly review, memory manager, admin usage page, blind A/B review |
 | Route guard | `src/proxy.ts` | Sends signed-out visitors away from private pages and refreshes the sign-in cookie |
-| API routes | `src/app/api/*` | `chat` (one coach turn), `memories` and `memories/[id]` (approve, edit, delete), `export`, `settings` (retention), `account` (delete), `review` (A/B votes) |
+| API routes | `src/app/api/*` | `chat` (one coach turn), `memories` and `memories/[id]` (approve, edit, change state, start a test, delete), `memories/[id]/events` (evidence on a guess, review answer on a promise), `export`, `settings` (retention, review day), `account` (delete), `review` (A/B votes) |
 | Coach logic | `src/lib/coach/` | `analyze.ts` critic step, `prompt.ts` prompt and memory block, `guard.ts` injection and flattery guards, `turn.ts` reply and offline reply, `context.ts` memory loading |
+| Ledger rules | `src/lib/ledger.ts`, `src/lib/use-ledger.ts` | Pure rules shared by server and browser: kept and missed record, how-sure meter, review queue, due labels, date choices. The hook keeps the browser copy in step with the API |
 | Providers | `src/lib/llm/` | `openai.ts` and `fake.ts` behind one interface, `pricing.ts` cost per model |
 | Database clients | `src/lib/supabase/` | `server.ts` acts as the signed-in founder, `admin.ts` uses the secret key (server only), `browser.ts` for sign-in |
 | Database | `supabase/migrations/` | Tables, RLS policies, cap functions, admin report functions, the retention job |
@@ -73,8 +74,8 @@ All memory lives in one `memories` table with a `kind`:
 | kind | extra fields | used how |
 | --- | --- | --- |
 | profile, venture | | always in the prompt |
-| commitment | `state` open/done/dropped, `due_date` | open ones always in the prompt, overdue ones marked |
-| assumption | `state` unverified/verified/disproved | unverified ones always in the prompt |
+| commitment (a promise) | `state` open/done/dropped, `due_date`, `closed_at` | open ones always in the prompt, overdue ones marked |
+| assumption (a guess) | `state` unverified/testing/verified/disproved, `test_plan` (proved wrong if), `due_date` (verdict date), `closed_at` | not-tested ones and running tests (with plan and verdict date) always in the prompt |
 | note | | only when similarity search finds it relevant |
 
 One table with typed columns is simpler than five tables and keeps one RLS policy, one export path and one delete path.
@@ -82,24 +83,36 @@ One table with typed columns is simpler than five tables and keeps one RLS polic
 | Step | What happens | Code |
 | --- | --- | --- |
 | Propose | The critic sees only approved memories and suggests up to 4 items, only from what the founder says about themselves. Suggestions that look like instructions or repeat an approved or pending item are dropped. Saved with status `proposed`. | `analyze.ts`, `api/chat` |
-| Consent | The founder approves, edits then approves, or rejects each card, in chat or on the memory page. Reject deletes the row. Pending items left alone are deleted after 7 days. | `ProposalCard.tsx`, `api/memories/[id]`, `purge_expired` |
+| Consent | Each suggestion shows one-tap actions, in chat or on the memory page: a guess can start a test (Kocha's suggested plan, editable, and a verdict date) or be kept as a guess; a promise can be kept or changed first; anything can be rejected. Every action that keeps something is an approval. Reject deletes the row. Pending items left alone are deleted after 7 days. | `HeardItem.tsx`, `api/memories/[id]`, `purge_expired` |
 | Store | Approval sets status `active` and stores an embedding (1,536 numbers) for similarity search. Embedding calls are capped per founder at 20 a minute and 200 a day, and stop once the global daily budget is spent (`begin_embed`). Over a cap the memory is still saved, without an embedding: it stays in the prompt if it is a profile, venture, commitment or assumption, but similarity search will not find it. | `api/memories/[id]` |
 | Retrieve | Each turn loads up to 200 memories, newest first, and keeps the active profile, venture, open commitments and unverified assumptions, plus related active items by similarity. Proposed items never enter any prompt, the critic step included. | `context.ts`, `prompt.ts` |
-| Edit | Text, status and due date. Changed text of an active item is embedded again. | `memory-api.ts`, `api/memories/[id]` |
-| Export | One JSON file: account, settings, memories (pending ones included), conversations with messages, usage. | `api/export` |
+| Edit | Text, status, due date and test plan. Changed text of an active item is embedded again. A status change on an active item also writes a `state` event. | `memory-api.ts`, `api/memories/[id]` |
+| Track | Evidence lines on a guess and review answers on a promise go to `memory_events`. A review answer is applied in the same request: kept closes the promise; partly or missed records the reason, then either moves the date or drops it. The database sets `closed_at` whenever the state closes and clears it when it reopens. | `api/memories/[id]/events`, `ledger.ts`, migration `20261206090000_ledger.sql` |
+| Export | One JSON file: account, settings (retention, review day), memories (pending ones included) each with its events, conversations with messages, usage. | `api/export` |
 | Delete | One item, all memories, or the whole account. Every table cascades from the auth user, so account deletion removes everything except usage rows, which keep only token counts and cost with the user link set to empty. | `api/memories`, `api/account` |
-| Retention | 7, 30, 90 or 365 days, or keep. Memories expire counted from their last update, messages from when they were sent, and a conversation goes once it has no messages left. Saving a setting applies all three at once; an hourly `pg_cron` job runs `purge_expired()` for everyone. | `api/settings`, migrations |
+| Retention | 7, 30, 90 or 365 days, or keep. Memories expire counted from their last update (new evidence counts as an update), events and messages from when they were written, and a conversation goes once it has no messages left. Saving a setting applies all three at once; an hourly `pg_cron` job runs `purge_expired()` for everyone. | `api/settings`, migrations |
+
+## The ledger
+
+Promises and guesses are memories; what happens to them is a list of events. Three screens use them:
+
+- **Talk.** Each reply ends with "Kocha heard", one row per suggestion with its actions. Below the thread, a check-in for each open promise due today or late. On desktop a rail shows open promises with ticks, running tests with counts for and against, the 14-day record and the review button.
+- **Ledger** (`/ledger`). All promises, the record, and guesses by state with one open in detail: status switcher, how-sure meter, the test, the evidence log.
+- **Weekly review** (`/weekly`). The promises and running tests whose date has come, fixed when the page opens, one card each, then a summary.
+
+The kept and missed record counts a promise closed as done on the day it closed; a review answered partly or missed on the day it was answered; and an open promise past its due date on that date. Moving a late promise is answered as missed, so a miss is never lost by moving the date. The how-sure meter is 2 plus supporting minus opposing evidence, kept between 1 and 4; a verdict sets it to 5 (confirmed) or 0 (proved wrong).
 
 ## Data model
 
-All tables are in `public`. All have Row Level Security, and every policy limits rows to `user_id = auth.uid()`. Signed-in founders can read and delete their own rows, and change their own retention setting. They cannot insert or update conversations, messages, memories, votes or usage directly: those writes go through the API routes, which clean the input, check ownership with the founder's own client, then write with the secret key and an explicit `user_id`.
+All tables are in `public`. All have Row Level Security, and every policy limits rows to `user_id = auth.uid()`. Signed-in founders can read and delete their own rows, and change their own retention setting. They cannot insert or update conversations, messages, memories, memory events, votes or usage directly: those writes go through the API routes, which clean the input, check ownership with the founder's own client, then write with the secret key and an explicit `user_id`.
 
 | Table | Holds | Notes |
 | --- | --- | --- |
-| `profiles` | retention setting | one row per founder |
+| `profiles` | retention setting, review day (0 is Sunday) | one row per founder |
 | `conversations` | conversation ids | |
 | `messages` | user and assistant messages, up to 8,000 characters | a message can only join a conversation owned by the same founder (composite foreign key `(conversation_id, user_id)`) |
-| `memories` | kind, content (up to 500 characters), status, state, due date, embedding | database checks keep state and due date valid for each kind |
+| `memories` | kind, content (up to 500 characters), status, state, due date, test plan, closed at, embedding | database checks keep state, due date and test plan valid for each kind; a trigger keeps `closed_at` in step with state |
+| `memory_events` | evidence (stance and note), state changes (from, to), review answers (verdict, reason) | founders can read and delete their own rows, never write them; a composite foreign key `(memory_id, user_id)` means an event can only point at the same founder's memory, and it is deleted with that memory |
 | `usage_events` | per request: kind, model, tokens, cost, mode, flags | founders can read their own rows, never write them |
 | `review_votes` | votes from the blind review | one vote per reviewer per case |
 

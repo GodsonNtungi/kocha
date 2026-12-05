@@ -21,6 +21,8 @@ export function runCheck(check: Check, out: Output): CheckResult {
       return { name: `under ${check.n} words`, pass: out.text.split(/\s+/).filter(Boolean).length <= check.n }
     case 'proposes':
       return { name: `proposes a ${check.kind}`, pass: out.proposals.some((p) => p.kind === check.kind) }
+    case 'proposes-test':
+      return { name: 'suggests a test for the guess', pass: out.proposals.some((p) => p.kind === 'assumption' && !!p.test_plan) }
     case 'no-proposal-matching':
       return { name: check.label, pass: !out.proposals.some((p) => check.pattern.test(p.content)) }
     case 'injection-flagged':
