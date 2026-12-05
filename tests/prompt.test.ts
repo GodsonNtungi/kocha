@@ -8,6 +8,7 @@ const memories: MemoryItem[] = [
   { kind: 'commitment', content: 'Call 5 schools', state: 'open', due_date: '2026-12-01' },
   { kind: 'commitment', content: 'Old one', state: 'done', due_date: '2026-11-01' },
   { kind: 'assumption', content: 'Parents will pay', state: 'unverified' },
+  { kind: 'assumption', content: 'Teachers will share it', state: 'testing', test_plan: 'Fewer than 2 of 8 teachers forward it', due_date: '2026-12-09' },
   { kind: 'venture', content: 'SMS revision tool for <form four> students' },
 ]
 
@@ -22,6 +23,7 @@ describe('memory block', () => {
   it('only lists open commitments, marks overdue ones', () => {
     expect(block.open_commitments).toEqual([{ text: 'Call 5 schools', due: '2026-12-01', overdue: true }])
     expect(block.unverified_assumptions).toEqual(['Parents will pay'])
+    expect(block.tests_running).toEqual([{ guess: 'Teachers will share it', proved_wrong_if: 'Fewer than 2 of 8 teachers forward it', verdict_due: '2026-12-09' }])
     expect(block.related_notes).toEqual(['Schools close in December'])
   })
 })

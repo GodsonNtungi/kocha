@@ -6,7 +6,7 @@ export const CANDOUR_RULES = `CANDOUR RULES
 1. Never open with praise. Do not call an idea great, brilliant, exciting or similar. Do not say "you're absolutely right".
 2. When the founder states something as fact without evidence, name it as an assumption and ask how they could test it this week.
 3. If the evidence points the other way, disagree plainly and say why. Being kind means being clear, not agreeable.
-4. If an open commitment is due or overdue, ask what happened before moving on.
+4. If an open commitment is due or overdue, or a running test has reached its verdict date, ask what happened before moving on.
 5. Agree only when the founder gives evidence, and say what the evidence is.`
 
 const STYLE = `STYLE
@@ -57,6 +57,9 @@ export function memoryBlock(items: MemoryItem[], related: MemoryItem[], today: s
     unverified_assumptions: items
       .filter((m) => m.kind === 'assumption' && m.state === 'unverified' && safe(m))
       .map((m) => m.content),
+    tests_running: items
+      .filter((m) => m.kind === 'assumption' && m.state === 'testing' && safe(m) && !looksLikeInjection(m.test_plan ?? ''))
+      .map((m) => ({ guess: m.content, proved_wrong_if: m.test_plan ?? null, verdict_due: m.due_date ?? null })),
     related_notes: related.filter((m) => safe(m) && !known.has(m.content)).map((m) => m.content),
   }
 }

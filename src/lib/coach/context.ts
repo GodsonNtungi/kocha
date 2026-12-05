@@ -9,7 +9,7 @@ export type Known = MemoryItem & { status: string }
 export async function loadKnown(supabase: SupabaseClient) {
   const { data } = await supabase
     .from('memories')
-    .select('id, kind, content, state, due_date, status')
+    .select('id, kind, content, state, due_date, test_plan, status')
     .order('created_at', { ascending: false })
     .limit(200)
   const all = (data ?? []) as Known[]

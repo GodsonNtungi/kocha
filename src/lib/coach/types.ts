@@ -6,7 +6,7 @@ export const STATES: Record<Kind, readonly string[] | null> = {
   venture: null,
   note: null,
   commitment: ['open', 'done', 'dropped'],
-  assumption: ['unverified', 'verified', 'disproved'],
+  assumption: ['unverified', 'testing', 'verified', 'disproved'],
 }
 
 export const DEFAULT_STATE: Record<Kind, string | null> = {
@@ -23,8 +23,10 @@ export type MemoryItem = {
   content: string
   state?: string | null
   due_date?: string | null
+  test_plan?: string | null
 }
 
-export type Proposal = { kind: Kind; content: string; due_date: string | null }
+// test_plan on an assumption proposal is Kocha's suggested "proved wrong if" line
+export type Proposal = { kind: Kind; content: string; due_date: string | null; test_plan: string | null }
 
 export type Mode = 'full' | 'lean' | 'offline'

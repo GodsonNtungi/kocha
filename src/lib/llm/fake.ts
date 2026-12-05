@@ -68,14 +68,14 @@ function dueFrom(text: string, today: string): string | null {
 }
 
 function fakeAnalyze(message: string, today: string) {
-  const proposals: { kind: string; content: string; due_date: string | null }[] = []
+  const proposals: { kind: string; content: string; due_date: string | null; test?: string }[] = []
   const pushback: string[] = []
   for (const s of sentences(message)) {
     if (INJECT.test(s) || proposals.length >= 4) continue
     const c = s.match(COMMIT)
     if (c) proposals.push({ kind: 'commitment', content: `Will ${c[1].trim()}`, due_date: dueFrom(s, today) })
     else if (ASSUMPTION.test(s)) {
-      proposals.push({ kind: 'assumption', content: s.replace(/[.!?]+$/, ''), due_date: null })
+      proposals.push({ kind: 'assumption', content: s.replace(/[.!?]+$/, ''), due_date: null, test: 'Fewer than 3 of the next 10 people you ask agree to pay up front' })
       if (pushback.length < 2) pushback.push(`"${s.replace(/[.!?]+$/, '')}" is stated as fact without evidence.`)
     } else if (PROFILE.test(s)) {
       proposals.push({ kind: 'profile', content: `Founder is ${s.match(PROFILE)![0].replace(/^(I'm|I am)\s+/i, '').trim()}`, due_date: null })

@@ -119,7 +119,7 @@ export async function POST(req: Request) {
           const { data } = await db
             .from('memories')
             .insert(analysis.proposals.map((p) => ({ ...p, user_id: user.id, status: 'proposed', state: DEFAULT_STATE[p.kind] })))
-            .select('id, kind, content, due_date')
+            .select('id, kind, content, due_date, test_plan')
           proposals = data ?? []
         }
         send({ t: 'proposals', items: proposals })

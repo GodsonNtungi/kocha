@@ -1,4 +1,5 @@
 import type { Kind } from '@/lib/coach/types'
+import { LEDGER_EVENT_COLUMNS } from '@/lib/ledger'
 import { fail, isUuid, json, readBody } from '@/lib/http'
 import { getProvider } from '@/lib/llm'
 import { parsePatch } from '@/lib/memory-api'
@@ -16,7 +17,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
   const body = await readBody(req)
   if (!body) return fail(400, 'Bad request.')
 
-  const { data: row } = await supabase.from('memories').select('kind, content, status').eq('id', id).maybeSingle()
+  const { data: row } = await supabase.from('memories').select('kind, content, status, state').eq('id', id).maybeSingle()
   if (!row) return fail(404, 'Not found.')
   const patch = parsePatch(body, row.kind as Kind)
   if (!patch || !Object.keys(patch).length) return fail(400, 'Nothing valid to change.')
@@ -35,17 +36,27 @@ export async function PATCH(req: Request, { params }: Ctx) {
     }
   }
   patch.updated_at = new Date().toISOString()
-  // ownership was checked above with the founder's own client; the write is scoped to them too
-  const { data, error } = await adminClient()
+  // ownership was checked above with the founder's own client; the writes are scoped to them too
+  const db = adminClient()
+  const { data, error } = await db
     .from('memories')
     .update(patch)
     .eq('id', id)
     .eq('user_id', user.id)
-    .select('id, kind, content, status, state, due_date, created_at, updated_at')
+    .select('id, kind, content, status, state, due_date, test_plan, closed_at, created_at, updated_at')
     .maybeSingle()
   if (error) return fail(400, 'Could not save that change.')
   if (!data) return fail(404, 'Not found.')
-  return json(data)
+  let event = null
+  if (patch.state !== undefined && patch.state !== row.state && data.status === 'active') {
+    const res = await db
+      .from('memory_events')
+      .insert({ memory_id: id, user_id: user.id, type: 'state', from_state: row.state, to_state: patch.state })
+      .select(LEDGER_EVENT_COLUMNS)
+      .single()
+    event = res.data
+  }
+  return json({ ...data, event })
 }
 
 export async function DELETE(_req: Request, { params }: Ctx) {

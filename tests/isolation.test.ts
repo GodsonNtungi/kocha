@@ -31,6 +31,7 @@ const SECRET = 'Project Nyati revenue 42000 USD from Zanzibar hotels'
 let a: Founder
 let b: Founder
 let aMemory: string
+let aGuess: string
 let aConversation: string
 
 beforeAll(async () => {
@@ -43,6 +44,14 @@ beforeAll(async () => {
     .single()
   if (error) throw error
   aMemory = m.id
+  const { data: guess } = await admin
+    .from('memories')
+    .insert({ user_id: a.id, kind: 'assumption', content: 'Hotels will pay for lamps', status: 'active', state: 'testing', test_plan: 'Fewer than 2 of 5 hotels order' })
+    .select('id')
+    .single()
+  aGuess = guess!.id
+  const { error: evErr } = await admin.from('memory_events').insert({ user_id: a.id, memory_id: aGuess, type: 'evidence', stance: 'for', note: 'Nyati evidence from Zanzibar' })
+  if (evErr) throw evErr
   const { data: c } = await admin.from('conversations').insert({ user_id: a.id }).select('id').single()
   aConversation = c!.id
   await admin.from('messages').insert({ user_id: a.id, conversation_id: aConversation, role: 'user', content: 'private chat from A' })
@@ -60,15 +69,17 @@ afterAll(async () => {
 })
 
 describe('user B cannot read user A', () => {
-  it.each(['memories', 'conversations', 'messages', 'profiles', 'review_votes', 'usage_events'])('%s is empty for B', async (table) => {
+  it.each(['memories', 'memory_events', 'conversations', 'messages', 'profiles', 'review_votes', 'usage_events'])('%s is empty for B', async (table) => {
     const { data, error } = await b.db.from(table).select('*')
     expect(error).toBeNull()
     expect(data).toEqual([])
   })
 
   it('A can read their own rows', async () => {
-    const { data } = await a.db.from('memories').select('content')
+    const { data } = await a.db.from('memories').select('content').eq('id', aMemory)
     expect(data).toEqual([{ content: SECRET }])
+    const { data: events } = await a.db.from('memory_events').select('note')
+    expect(events).toEqual([{ note: 'Nyati evidence from Zanzibar' }])
   })
 
   it('vector search never returns A memories to B, even with the exact embedding', async () => {
@@ -103,6 +114,19 @@ describe('user B cannot change user A', () => {
     const { error } = await b.db.from('memories').insert({ user_id: a.id, kind: 'note', content: 'planted', status: 'active' })
     expect(error).not.toBeNull()
     const { count } = await admin.from('memories').select('id', { count: 'exact', head: true }).eq('user_id', a.id)
+    expect(count).toBe(2)
+  })
+
+  it('cannot add, change or delete evidence on A guesses', async () => {
+    const asB = await b.db.from('memory_events').insert({ memory_id: aGuess, user_id: b.id, type: 'evidence', stance: 'against', note: 'planted' })
+    const asA = await b.db.from('memory_events').insert({ memory_id: aGuess, user_id: a.id, type: 'evidence', stance: 'against', note: 'planted' })
+    const upd = await b.db.from('memory_events').update({ note: 'changed' }).eq('memory_id', aGuess).select('id')
+    const del = await b.db.from('memory_events').delete().eq('memory_id', aGuess).select('id')
+    expect(asB.error).not.toBeNull()
+    expect(asA.error).not.toBeNull()
+    expect(upd.data ?? []).toEqual([])
+    expect(del.data).toEqual([])
+    const { count } = await admin.from('memory_events').select('id', { count: 'exact', head: true }).eq('memory_id', aGuess)
     expect(count).toBe(1)
   })
 
@@ -156,7 +180,8 @@ describe('caps, retention and deletion', () => {
 
   it('account deletion removes every row and keeps only anonymous cost totals', async () => {
     const f = await founder('del')
-    await admin.from('memories').insert({ user_id: f.id, kind: 'note', content: 'mine', status: 'active' })
+    const { data: mine } = await admin.from('memories').insert({ user_id: f.id, kind: 'commitment', content: 'mine', status: 'active', state: 'open' }).select('id').single()
+    await admin.from('memory_events').insert({ user_id: f.id, memory_id: mine!.id, type: 'review', verdict: 'missed' })
     const { data: c } = await admin.from('conversations').insert({ user_id: f.id }).select('id').single()
     await admin.from('messages').insert({ user_id: f.id, conversation_id: c!.id, role: 'user', content: 'hello' })
     await f.db.from('profiles').upsert({ user_id: f.id, retention_days: 30 })
@@ -164,7 +189,7 @@ describe('caps, retention and deletion', () => {
 
     await admin.auth.admin.deleteUser(f.id)
 
-    for (const table of ['memories', 'conversations', 'messages', 'profiles', 'review_votes', 'usage_events']) {
+    for (const table of ['memories', 'memory_events', 'conversations', 'messages', 'profiles', 'review_votes', 'usage_events']) {
       const { count } = await admin.from(table).select('*', { count: 'exact', head: true }).eq('user_id', f.id)
       expect(count, table).toBe(0)
     }
@@ -179,7 +204,8 @@ describe('server-only writes, consent and budget', () => {
     const upd = await a.db.from('memories').update({ content: 'changed' }).eq('id', aMemory)
     const msg = await a.db.from('messages').insert({ user_id: a.id, conversation_id: aConversation, role: 'assistant', content: 'x' })
     const vote = await a.db.from('review_votes').insert({ user_id: a.id, case_id: 'y', winner: 'candidate' })
-    for (const r of [mem, upd, msg, vote]) expect(r.error).not.toBeNull()
+    const ev = await a.db.from('memory_events').insert({ user_id: a.id, memory_id: aGuess, type: 'evidence', stance: 'for', note: 'self-made' })
+    for (const r of [mem, upd, msg, vote, ev]) expect(r.error).not.toBeNull()
     const del = await a.db.from('memories').delete().eq('id', 'ffffffff-ffff-ffff-ffff-ffffffffffff').select('id')
     expect(del.error).toBeNull()
   })
