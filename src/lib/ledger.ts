@@ -96,3 +96,9 @@ export function dateChoices(today: string) {
   const monday = addDays(today, ((1 - weekday(today) + 7) % 7) || 7)
   return [...new Set([addDays(today, 1), friday, monday, addDays(today, 14)])].sort()
 }
+
+// A test needs a few days to gather evidence: the first offered date at least five days out.
+export function defaultVerdictDate(today: string) {
+  const choices = dateChoices(today)
+  return choices.find((d) => d >= addDays(today, 5)) ?? choices[choices.length - 1]
+}

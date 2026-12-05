@@ -39,10 +39,11 @@ export function GuestBanner() {
   return (
     <div className="guest-banner" role="region" aria-label="Guest session">
       <div className="guest-banner-inner">
-        <span>Guest session: your data is deleted after 24 hours.</span>
+        <span className="wide-only">Guest session: your data is deleted after 24 hours.</span>
+        <span className="narrow-only">Guest: deleted after 24 hours.</span>
         {step === 'idle' && (
           <button className="btn btn-small" onClick={() => setStep('email')}>
-            Keep it: add your email
+            Keep it: add email
           </button>
         )}
         {step === 'email' && (

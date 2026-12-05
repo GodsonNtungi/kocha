@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'A candid coach for founders, with memory you control.',
     start_url: '/chat',
     display: 'standalone',
-    background_color: '#f7f8f7',
-    theme_color: '#f7f8f7',
+    background_color: '#f5f6f4',
+    theme_color: '#f5f6f4',
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },

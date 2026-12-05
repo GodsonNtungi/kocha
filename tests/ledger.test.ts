@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { confidence, dateChoices, dueLabel, nextReviewDate, record, reviewQueue, type LedgerEvent, type LedgerMemory } from '@/lib/ledger'
+import { confidence, dateChoices, defaultVerdictDate, dueLabel, nextReviewDate, record, reviewQueue, type LedgerEvent, type LedgerMemory } from '@/lib/ledger'
 import { formatDay } from '@/lib/labels'
 
 const TODAY = '2026-12-05' // a Saturday
@@ -73,6 +73,7 @@ describe('ledger rules', () => {
     expect(nextReviewDate(0, TODAY)).toBe('2026-12-06')
     expect(nextReviewDate(5, TODAY)).toBe('2026-12-11')
     expect(dateChoices(TODAY)).toEqual(['2026-12-06', '2026-12-07', '2026-12-11', '2026-12-19'])
+    expect(defaultVerdictDate(TODAY)).toBe('2026-12-11')
     // on a Friday, "Friday" means next week and tomorrow is Saturday
     expect(dateChoices('2026-12-04')).toEqual(['2026-12-05', '2026-12-07', '2026-12-11', '2026-12-18'])
   })

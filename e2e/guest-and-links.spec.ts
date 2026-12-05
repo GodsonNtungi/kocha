@@ -12,7 +12,7 @@ async function startGuest(page: import('@playwright/test').Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Try as a guest' }).click()
   await page.waitForURL('**/chat')
-  await expect(page.getByText('Guest session: your data is deleted after 24 hours.')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Guest session' })).toContainText('deleted after 24 hours')
 }
 
 test('guests can coach without an email, with a lower daily cap @phone', async ({ page }) => {
@@ -34,13 +34,13 @@ test('a guest can keep their data by adding an email', async ({ page }) => {
   await expect(page.getByText('You approved 1.')).toBeVisible()
 
   const email = uniqueEmail('convert')
-  await page.getByRole('button', { name: 'Keep it: add your email' }).click()
+  await page.getByRole('button', { name: 'Keep it: add email' }).click()
   await page.getByLabel('Email').fill(email)
   const change = await nextEmail(email)
   await page.getByRole('button', { name: 'Send code' }).click()
   await page.getByLabel('Code from the email').fill(codeIn(await change()))
   await page.getByRole('button', { name: 'Confirm' }).click()
-  await expect(page.getByText('Guest session: your data is deleted after 24 hours.')).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Guest session' })).toHaveCount(0)
 
   // signing in again with that email finds the same memory
   await page.getByRole('button', { name: 'Sign out' }).click()

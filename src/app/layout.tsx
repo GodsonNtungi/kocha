@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from 'next'
-import { Atkinson_Hyperlegible } from 'next/font/google'
+import { Public_Sans } from 'next/font/google'
 import { ServiceWorker } from '@/components/ServiceWorker'
 import './globals.css'
 
-const body = Atkinson_Hyperlegible({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-body' })
+const body = Public_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-body' })
 
 export const metadata: Metadata = {
   title: 'Kocha - a candid coach for founders',
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'Kocha', statusBarStyle: 'default' },
 }
 
-export const viewport: Viewport = { themeColor: '#f7f8f7', width: 'device-width', initialScale: 1 }
+export const viewport: Viewport = { themeColor: '#f5f6f4', width: 'device-width', initialScale: 1 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (

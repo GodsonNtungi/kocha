@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import { Header } from '@/components/Header'
+import { todayUtc } from '@/lib/http'
 import { currentUser } from '@/lib/supabase/server'
 import { MemoryManager, type Row } from './MemoryManager'
 
@@ -7,8 +8,8 @@ export default async function MemoryPage() {
   const { supabase, user } = await currentUser()
   if (!user) redirect('/')
   const [{ data: rows }, { data: profile }] = await Promise.all([
-    supabase.from('memories').select('id, kind, content, status, state, due_date, created_at').order('created_at'),
-    supabase.from('profiles').select('retention_days').maybeSingle(),
+    supabase.from('memories').select('id, kind, content, status, state, due_date, test_plan, created_at').order('created_at'),
+    supabase.from('profiles').select('retention_days, review_day').maybeSingle(),
   ])
   return (
     <>
@@ -21,7 +22,7 @@ export default async function MemoryPage() {
             memories and nobody else sees yours.
           </p>
         </div>
-        <MemoryManager initial={(rows ?? []) as Row[]} retention={profile?.retention_days ?? null} email={user.email ?? ''} />
+        <MemoryManager initial={(rows ?? []) as Row[]} retention={profile?.retention_days ?? null} reviewDay={profile?.review_day ?? 0} email={user.email ?? ''} today={todayUtc()} />
       </main>
     </>
   )

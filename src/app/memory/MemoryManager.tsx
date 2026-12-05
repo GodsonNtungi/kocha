@@ -2,9 +2,10 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { ProposalCard, type SavedMemory } from '@/components/ProposalCard'
+import { HeardItem, type SavedMemory } from '@/components/HeardItem'
+import { call } from '@/lib/client-api'
 import { STATES, type Kind } from '@/lib/coach/types'
-import { formatDate, KIND_LABEL, STATE_LABEL } from '@/lib/labels'
+import { formatDate, SECTION_LABEL, STATE_LABEL, WEEKDAYS } from '@/lib/labels'
 
 export type Row = {
   id: string
@@ -13,6 +14,7 @@ export type Row = {
   status: 'proposed' | 'active'
   state: string | null
   due_date: string | null
+  test_plan?: string | null
   created_at: string
 }
 
@@ -24,17 +26,6 @@ const RETENTION = [
   { value: '90', label: 'Delete after 90 days' },
   { value: '365', label: 'Delete after 1 year' },
 ]
-
-async function call(url: string, method: string, body?: unknown) {
-  const res = await fetch(url, {
-    method,
-    headers: body ? { 'content-type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.error ?? 'Something went wrong.')
-  return data
-}
 
 function MemoryRow({ row, onChange, onDelete }: { row: Row; onChange: (r: Row) => void; onDelete: () => void }) {
   const [editing, setEditing] = useState(false)
@@ -111,11 +102,13 @@ function MemoryRow({ row, onChange, onDelete }: { row: Row; onChange: (r: Row) =
   )
 }
 
-export function MemoryManager({ initial, retention, email }: { initial: Row[]; retention: number | null; email: string }) {
+export function MemoryManager({ initial, retention, reviewDay, email, today }: { initial: Row[]; retention: number | null; reviewDay: number; email: string; today: string }) {
   const router = useRouter()
   const [rows, setRows] = useState(initial)
   const [keep, setKeep] = useState(retention ? String(retention) : '')
   const [saved, setSaved] = useState('')
+  const [day, setDay] = useState(String(reviewDay))
+  const [daySaved, setDaySaved] = useState('')
   const [confirmAll, setConfirmAll] = useState(false)
   const [confirmText, setConfirmText] = useState('')
   const [error, setError] = useState('')
@@ -133,6 +126,17 @@ export function MemoryManager({ initial, retention, email }: { initial: Row[]; r
         const cutoff = Date.now() - Number(value) * 86400000
         setRows((list) => list.filter((r) => Date.parse(r.created_at) >= cutoff))
       }
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }
+
+  async function saveDay(value: string) {
+    setDay(value)
+    setDaySaved('')
+    try {
+      await call('/api/settings', 'PUT', { review_day: Number(value) })
+      setDaySaved('Saved.')
     } catch (e) {
       setError((e as Error).message)
     }
@@ -181,9 +185,10 @@ export function MemoryManager({ initial, retention, email }: { initial: Row[]; r
             <span className="muted small">Not used in coaching until you approve. Deleted after 7 days if you do nothing.</span>
           </div>
           {pending.map((p) => (
-            <ProposalCard
+            <HeardItem
               key={p.id}
               item={p}
+              today={today}
               onDone={(s: SavedMemory | null) =>
                 setRows((list) => (s ? list.map((r) => (r.id === p.id ? { ...r, ...s } : r)) : list.filter((r) => r.id !== p.id)))
               }
@@ -198,7 +203,7 @@ export function MemoryManager({ initial, retention, email }: { initial: Row[]; r
         return (
           <section key={kind} aria-labelledby={`h-${kind}`}>
             <div className="section-title">
-              <h2 id={`h-${kind}`}>{KIND_LABEL[kind]}</h2>
+              <h2 id={`h-${kind}`}>{SECTION_LABEL[kind]}</h2>
               <span className="muted small">{items.length}</span>
             </div>
             {items.length ? (
@@ -219,7 +224,23 @@ export function MemoryManager({ initial, retention, email }: { initial: Row[]; r
         )
       })}
 
-      <section className="panel" style={{ marginTop: 40 }} aria-labelledby="h-retention">
+      <section className="panel" style={{ marginTop: 40 }} aria-labelledby="review-day">
+        <h2 id="review-day">Weekly review day</h2>
+        <p className="muted small" style={{ margin: '4px 0 12px' }}>
+          The day Kocha asks you to close the promises and tests that reached their date.
+        </p>
+        <div className="row">
+          <label htmlFor="review-day-select" className="sr-only">Review day</label>
+          <select id="review-day-select" value={day} onChange={(e) => saveDay(e.target.value)} style={{ maxWidth: 280 }}>
+            {WEEKDAYS.map((d, i) => (
+              <option key={d} value={i}>{d}</option>
+            ))}
+          </select>
+          <span className="small muted" role="status">{daySaved}</span>
+        </div>
+      </section>
+
+      <section className="panel" aria-labelledby="h-retention">
         <h2 id="h-retention">Keep memories for</h2>
         <p className="muted small" style={{ margin: '4px 0 12px' }}>
           Memories you have not changed for this long, and chat messages older than this, are deleted automatically. Checked every hour.

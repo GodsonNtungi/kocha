@@ -1,10 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
-import { ProposalCard, type ProposalItem, type SavedMemory } from '@/components/ProposalCard'
-import type { MemoryItem } from '@/lib/coach/types'
-import { formatDate } from '@/lib/labels'
+import { Fragment, useEffect, useRef, useState } from 'react'
+import { CheckIn } from '@/components/CheckIn'
+import { HeardItem, type ProposalItem, type SavedMemory } from '@/components/HeardItem'
+import { LedgerRail } from '@/components/LedgerRail'
+import { addDays } from '@/lib/labels'
+import type { LedgerEvent, LedgerMemory } from '@/lib/ledger'
+import { useLedger } from '@/lib/use-ledger'
 
 type Msg = { id: string; role: 'user' | 'assistant'; content: string; proposals?: ProposalItem[]; saved?: number }
 
@@ -15,22 +18,31 @@ const STARTERS = [
   'Everyone I talk to loves my idea, so I am ready to build the full product.',
 ]
 
+// Underlines the founder's own words that Kocha quotes back, so the pushback is easy to find.
+function withMarks(text: string) {
+  return text.split(/(“[^”\n]{2,120}”|"[^"\n]{2,120}")/).map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : <Fragment key={i}>{part}</Fragment>))
+}
+
 export function Chat(props: {
   conversationId: string | null
   initialMessages: Msg[]
-  initialTable: MemoryItem[]
+  items: LedgerMemory[]
+  events: LedgerEvent[]
+  reviewDay: number
   pending: number
   offlineCoach: boolean
   today: string
 }) {
+  const { today } = props
+  const ledger = useLedger(props.items, props.events)
   const [messages, setMessages] = useState<Msg[]>(props.initialMessages)
   const [conversationId, setConversationId] = useState(props.conversationId)
-  const [table, setTable] = useState(props.initialTable)
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [status, setStatus] = useState('')
+  const [later, setLater] = useState<string[]>([])
   const box = useRef<HTMLTextAreaElement>(null)
   const end = useRef<HTMLDivElement>(null)
 
@@ -116,57 +128,20 @@ export function Chat(props: {
           : m,
       ),
     )
-    if (saved && (saved.kind === 'commitment' || saved.kind === 'assumption')) setTable((t) => [...t, saved])
+    if (saved && (saved.kind === 'commitment' || saved.kind === 'assumption')) ledger.upsert(saved)
   }
 
-  const commitments = table.filter((m) => m.kind === 'commitment')
-  const assumptions = table.filter((m) => m.kind === 'assumption')
-  const tableBody = (
-    <>
-      <div className="side-section">
-        <h2>Open commitments</h2>
-        {commitments.length ? (
-          <ul>
-            {commitments.map((c) => (
-              <li key={c.id}>
-                {c.content}
-                {c.due_date && (
-                  <div className={`tag ${c.due_date < props.today ? 'tag-overdue' : ''}`}>
-                    {c.due_date < props.today ? 'Overdue' : 'Due'} {formatDate(c.due_date)}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted small">None yet. When you say you will do something, Kocha offers to track it.</p>
-        )}
-      </div>
-      <div className="side-section">
-        <h2>Not tested yet</h2>
-        {assumptions.length ? (
-          <ul>
-            {assumptions.map((a) => (
-              <li key={a.id}>{a.content}</li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted small">None yet. Kocha flags beliefs you state without evidence.</p>
-        )}
-      </div>
-      {props.pending > 0 && (
-        <p className="small" style={{ marginTop: 20 }}>
-          <Link href="/memory">{props.pending} earlier suggestion{props.pending === 1 ? '' : 's'} waiting for your OK</Link>
-        </p>
-      )}
-    </>
-  )
+  const checkIns = ledger.items
+    .filter((m) => m.kind === 'commitment' && m.state === 'open' && m.due_date && m.due_date <= today && !later.includes(m.id))
+    .slice(0, 2)
+  const openPromises = ledger.items.filter((m) => m.kind === 'commitment' && m.state === 'open' && m.due_date && m.due_date <= addDays(today, 7)).length
+  const runningTests = ledger.items.filter((m) => m.kind === 'assumption' && m.state === 'testing').length
 
   return (
     <div className="chat-layout">
       <div className="chat-main">
         <div className="chat-top">
-          <h1 className="sr-only">Coach</h1>
+          <h1 className="sr-only">Talk to Kocha</h1>
           {props.offlineCoach ? (
             <p className="small muted">Demo mode: no AI key is set, so a rule-based offline coach replies.</p>
           ) : (
@@ -176,13 +151,18 @@ export function Chat(props: {
             New session
           </a>
         </div>
-        {table.length > 0 && (
-          <details className="mobile-table">
-            <summary>
-              On the table: {commitments.length} commitment{commitments.length === 1 ? '' : 's'}, {assumptions.length} to test
-            </summary>
-            {tableBody}
-          </details>
+        {ledger.items.length > 0 && (
+          <Link href="/ledger" className="peek">
+            <span>
+              <strong>This week:</strong> {openPromises} promise{openPromises === 1 ? '' : 's'} due, {runningTests} test{runningTests === 1 ? '' : 's'} running
+            </span>
+            <span aria-hidden="true">Open</span>
+          </Link>
+        )}
+        {props.pending > 0 && (
+          <p className="small pending-link">
+            <Link href="/memory">{props.pending} earlier suggestion{props.pending === 1 ? '' : 's'} waiting for your OK</Link>
+          </p>
         )}
         <div className="thread" aria-busy={busy}>
           {messages.length === 0 && (
@@ -190,7 +170,7 @@ export function Chat(props: {
               <h2>What are you working on?</h2>
               <p className="muted">
                 Tell Kocha about your venture, a decision you are stuck on, or a promise you made yourself. It will ask questions,
-                push back where you are guessing, and offer to remember what matters.
+                push back where you are guessing, and help you turn guesses into tests.
               </p>
               <div className="starters">
                 {STARTERS.map((s) => (
@@ -210,27 +190,33 @@ export function Chat(props: {
             ) : (
               <div key={m.id} className="msg-coach" data-testid="coach-message">
                 <div className="who">Kocha</div>
-                {m.content || <span className="muted">...</span>}
+                <div className="msg-text">{m.content ? withMarks(m.content) : <span className="muted">...</span>}</div>
                 {!!m.proposals?.length && (
-                  <div className="proposals">
-                    <p className="proposals-title">Kocha would like to remember (nothing is used until you approve):</p>
+                  <div className="heard" aria-label="What Kocha heard">
+                    <p className="heard-head">
+                      Kocha heard {m.proposals.length} thing{m.proposals.length === 1 ? '' : 's'}. Nothing is kept unless you say so.
+                    </p>
                     {m.proposals.map((p) => (
-                      <ProposalCard key={p.id} item={p} onDone={(saved) => resolveProposal(m.id, p.id, saved)} />
+                      <HeardItem key={p.id} item={p} today={today} onDone={(saved) => resolveProposal(m.id, p.id, saved)} />
                     ))}
                   </div>
                 )}
                 {!!m.saved && !m.proposals?.length && (
-                  <p className="small muted" style={{ marginTop: 8 }}>
-                    You approved {m.saved}. Kocha will remember {m.saved === 1 ? 'it' : 'them'}. <Link href="/memory">Review or edit</Link>
+                  <p className="small muted saved-line">
+                    You approved {m.saved}. Kocha will remember {m.saved === 1 ? 'it' : 'them'}. <Link href="/ledger">Open your ledger</Link>
                   </p>
                 )}
               </div>
             ),
           )}
+          {!busy &&
+            checkIns.map((c) => (
+              <CheckIn key={c.id} item={c} ledger={ledger} today={today} onClose={() => setLater((l) => [...l, c.id])} />
+            ))}
           <div ref={end} />
         </div>
         <div className="composer">
-          {notice && <p className="notice notice-warn" style={{ marginBottom: 10 }}>{notice}</p>}
+          {notice && <p className="notice notice-warn composer-notice">{notice}</p>}
           <form
             onSubmit={(e) => {
               e.preventDefault()
@@ -268,8 +254,8 @@ export function Chat(props: {
           <p className="sr-only" role="status">{status}</p>
         </div>
       </div>
-      <aside className="side" aria-label="On the table">
-        {tableBody}
+      <aside className="side" aria-label="Your ledger">
+        <LedgerRail ledger={ledger} today={today} reviewDay={props.reviewDay} />
       </aside>
     </div>
   )

@@ -32,10 +32,11 @@ test('sign in with an emailed code, coach pushes back, memory needs consent @pho
   await cards.nth(0).getByRole('textbox').fill('Pharmacy delivery app in Dar es Salaam, pilot in Kinondoni')
   await cards.nth(0).getByRole('button', { name: 'Save and remember' }).click()
   await expect(cards).toHaveCount(2)
-  // reject the assumption, keep the commitment
+  // reject the guess, keep the promise
+  await expect(cards.nth(0)).toContainText('Guess')
   await cards.nth(0).getByRole('button', { name: "Don't keep" }).click()
   await expect(cards).toHaveCount(1)
-  await cards.nth(0).getByRole('button', { name: 'Remember' }).click()
+  await cards.nth(0).getByRole('button', { name: 'Keep the date' }).click()
   await expect(cards).toHaveCount(0)
   await expect(page.getByText('You approved 3. Kocha will remember them.')).toBeVisible()
 
@@ -58,7 +59,7 @@ test('memory page: edit, status, export, retention, delete one and delete all', 
   await say(page, 'I will call 10 farmers by Friday. My company is a maize marketplace for Morogoro.')
   // wait for each card to go before clicking the next, or a fast second click lands on the same card
   for (const left of [1, 0]) {
-    await page.getByTestId('proposal').first().getByRole('button', { name: 'Remember' }).click()
+    await page.getByTestId('proposal').first().getByRole('button', { name: /^(Remember|Keep the date)$/ }).click()
     await expect(page.getByTestId('proposal')).toHaveCount(left)
   }
 
@@ -108,6 +109,7 @@ test('one founder cannot read or change another founder through the app', async 
   await signIn(b, uniqueEmail('iso-b'))
   expect((await b.request.patch(`/api/memories/${memoryId}`, { data: { content: 'hacked', approve: true } })).status()).toBe(404)
   expect((await b.request.delete(`/api/memories/${memoryId}`)).status()).toBe(404)
+  expect((await b.request.post(`/api/memories/${memoryId}/events`, { data: { type: 'evidence', stance: 'against', note: 'planted' } })).status()).toBe(404)
   expect((await b.request.delete('/api/memories')).status()).toBe(200)
   const bExport = await (await b.request.get('/api/export')).json()
   expect(JSON.stringify(bExport)).not.toContain('Nyati')
