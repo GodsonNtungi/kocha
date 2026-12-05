@@ -44,7 +44,7 @@ export type CaseResult = {
 export type Summary = Record<Category, { n: number; checks: number; judge: number | null }>
 
 export type RunFile = {
-  meta: { provider: string; model: string; variant: string; ranAt: string; commit: string }
+  meta: { provider: string; model: string; variant: string; ranAt: string; commit: string; costUsd?: number }
   summary: Summary
   cases: CaseResult[]
 }

@@ -15,7 +15,7 @@ select ok(
   'users cannot call the cap function directly');
 
 select ok(
-  not has_function_privilege('authenticated', 'public.begin_embed(uuid,int,int)', 'execute'),
+  not has_function_privilege('authenticated', 'public.begin_embed(uuid,int,int,numeric)', 'execute'),
   'users cannot call the embedding cap directly');
 
 select ok(

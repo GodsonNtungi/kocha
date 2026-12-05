@@ -18,6 +18,7 @@ export async function beginEmbed(userId: string): Promise<number | null> {
     p_user: userId,
     p_per_minute: limits.embedPerMinute,
     p_daily_cap: limits.embedDaily,
+    p_budget: limits.dailyBudgetUsd,
   })
   return error ? null : (data as number | null)
 }

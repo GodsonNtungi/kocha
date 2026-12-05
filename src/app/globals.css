@@ -90,7 +90,7 @@ label { font-weight: 700; font-size: 0.95rem; display: block; margin-bottom: 6px
 .lede { font-size: 1.12rem; color: var(--muted); max-width: 44ch; margin-top: 14px; }
 .signin { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
 .points { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; max-width: 46ch; }
-.points li { padding-left: 16px; border-left: 2px solid var(--line); color: var(--muted); }
+.points li { color: var(--muted); }
 .points strong { display: block; color: var(--ink); }
 @media (min-width: 880px) {
   .landing { grid-template-columns: 1.25fr 1fr; grid-template-areas: 'intro signin' 'points signin'; align-items: start; padding-top: 88px; column-gap: 48px; }

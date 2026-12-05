@@ -222,7 +222,7 @@ export function MemoryManager({ initial, retention, email }: { initial: Row[]; r
       <section className="panel" style={{ marginTop: 40 }} aria-labelledby="h-retention">
         <h2 id="h-retention">Keep memories for</h2>
         <p className="muted small" style={{ margin: '4px 0 12px' }}>
-          Memories and chat history older than this are deleted automatically, checked every hour.
+          Memories you have not changed for this long, and chat messages older than this, are deleted automatically. Checked every hour.
         </p>
         <div className="row">
           <label htmlFor="retention" className="sr-only">Retention</label>

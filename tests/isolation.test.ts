@@ -136,11 +136,13 @@ describe('caps, retention and deletion', () => {
     await f.db.from('profiles').upsert({ user_id: f.id, retention_days: 7 })
     const old = new Date(Date.now() - 8 * 86400000).toISOString()
     await admin.from('memories').insert({ user_id: f.id, kind: 'note', content: 'fresh', status: 'active' })
-    const { error } = await admin.from('memories').insert({ user_id: f.id, kind: 'note', content: 'stale', status: 'active', created_at: old })
+    const { error } = await admin.from('memories').insert({ user_id: f.id, kind: 'note', content: 'stale', status: 'active', created_at: old, updated_at: old })
+    // recently edited, so it counts as fresh even though it was created long ago
+    await admin.from('memories').insert({ user_id: f.id, kind: 'note', content: 'edited', status: 'active', created_at: old })
     expect(error).toBeNull()
     await admin.rpc('purge_expired')
     const { data } = await f.db.from('memories').select('content')
-    expect(data).toEqual([{ content: 'fresh' }])
+    expect(data?.map((m) => m.content).sort()).toEqual(['edited', 'fresh'])
     await admin.from('usage_events').delete().eq('user_id', f.id)
     await admin.auth.admin.deleteUser(f.id)
   })
@@ -214,11 +216,18 @@ describe('server-only writes, consent and budget', () => {
 
   it('embedding calls are capped per minute', async () => {
     const f = await founder('embed')
-    const call = () => admin.rpc('begin_embed', { p_user: f.id, p_per_minute: 2, p_daily_cap: 100 })
+    const call = () => admin.rpc('begin_embed', { p_user: f.id, p_per_minute: 2, p_daily_cap: 100, p_budget: 1000 })
     expect((await call()).data).not.toBeNull()
     expect((await call()).data).not.toBeNull()
     expect((await call()).data).toBeNull()
     await admin.from('usage_events').delete().eq('user_id', f.id)
+    await admin.auth.admin.deleteUser(f.id)
+  })
+
+  it('embedding calls stop when the global daily budget is spent', async () => {
+    const f = await founder('embed-budget')
+    const { data } = await admin.rpc('begin_embed', { p_user: f.id, p_per_minute: 20, p_daily_cap: 200, p_budget: 0 })
+    expect(data).toBeNull()
     await admin.auth.admin.deleteUser(f.id)
   })
 })

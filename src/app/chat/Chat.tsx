@@ -221,7 +221,7 @@ export function Chat(props: {
                 )}
                 {!!m.saved && !m.proposals?.length && (
                   <p className="small muted" style={{ marginTop: 8 }}>
-                    Saved {m.saved} to memory. <Link href="/memory">Review or edit</Link>
+                    You approved {m.saved}. Kocha will remember {m.saved === 1 ? 'it' : 'them'}. <Link href="/memory">Review or edit</Link>
                   </p>
                 )}
               </div>

@@ -20,7 +20,7 @@ export default function Home() {
         </li>
         <li>
           <strong>You decide what it remembers</strong>
-          Kocha suggests what to keep. Nothing is saved until you approve it.
+          Kocha suggests what to keep. Nothing is used until you approve it, and suggestions you ignore are deleted after 7 days.
         </li>
         <li>
           <strong>Your data stays yours</strong>

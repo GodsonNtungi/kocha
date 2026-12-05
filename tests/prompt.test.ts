@@ -60,4 +60,10 @@ describe('messages', () => {
     expect(systemPrompt('2026-12-05')).toContain('CANDOUR RULES')
     expect(systemPrompt('2026-12-05', 'no-candour')).not.toContain('CANDOUR RULES')
   })
+
+  it('asks for plain punctuation and keeps the critic private', () => {
+    const p = systemPrompt('2026-12-05')
+    expect(p).toContain('Do not use em dashes')
+    expect(p).toContain('never mention a critic')
+  })
 })

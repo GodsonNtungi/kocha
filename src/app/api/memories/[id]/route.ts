@@ -25,10 +25,14 @@ export async function PATCH(req: Request, { params }: Ctx) {
   const active = patch.status === 'active' || row.status === 'active'
   if (active && (patch.content !== undefined || row.status !== 'active')) {
     const eventId = await beginEmbed(user.id)
-    if (!eventId) return fail(429, 'Too many memory changes. Wait a minute and try again.')
-    const { vector, usage } = await getProvider().embed(content)
-    patch.embedding = JSON.stringify(vector)
-    await finishEmbed(eventId, usage)
+    if (eventId) {
+      const { vector, usage } = await getProvider().embed(content)
+      patch.embedding = JSON.stringify(vector)
+      await finishEmbed(eventId, usage)
+    } else {
+      // over a cap: save anyway; the memory still counts, it just is not found by similarity search
+      patch.embedding = null
+    }
   }
   patch.updated_at = new Date().toISOString()
   // ownership was checked above with the founder's own client; the write is scoped to them too

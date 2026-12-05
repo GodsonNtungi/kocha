@@ -16,8 +16,16 @@ export async function PUT(req: Request) {
   if (typeof days === 'number') {
     // apply now; the hourly database job keeps it applied
     const cutoff = new Date(Date.now() - days * 86400000).toISOString()
-    await supabase.from('memories').delete().eq('user_id', user.id).lt('created_at', cutoff)
+    await supabase.from('memories').delete().eq('user_id', user.id).lt('updated_at', cutoff)
     await supabase.from('messages').delete().eq('user_id', user.id).lt('created_at', cutoff)
+    const { data: old } = await supabase.from('conversations').select('id').lt('created_at', cutoff)
+    const ids = (old ?? []).map((c) => c.id as string)
+    if (ids.length) {
+      const { data: used } = await supabase.from('messages').select('conversation_id').in('conversation_id', ids)
+      const keep = new Set((used ?? []).map((m) => m.conversation_id as string))
+      const empty = ids.filter((id) => !keep.has(id))
+      if (empty.length) await supabase.from('conversations').delete().in('id', empty)
+    }
   }
   return json({ retention_days: days })
 }

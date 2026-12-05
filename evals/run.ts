@@ -107,7 +107,7 @@ async function main() {
   }
 
   const run: RunFile = {
-    meta: { provider: provider.name, model: provider.chatModel, variant, ranAt: new Date().toISOString(), commit: commit() },
+    meta: { provider: provider.name, model: provider.chatModel, variant, ranAt: new Date().toISOString(), commit: commit(), costUsd: Number(costUsd(usages).toFixed(4)) },
     summary: summarize(results),
     cases: results,
   }

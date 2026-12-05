@@ -37,7 +37,7 @@ test('sign in with an emailed code, coach pushes back, memory needs consent @pho
   await expect(cards).toHaveCount(1)
   await cards.nth(0).getByRole('button', { name: 'Remember' }).click()
   await expect(cards).toHaveCount(0)
-  await expect(page.getByText('Saved 3 to memory.')).toBeVisible()
+  await expect(page.getByText('You approved 3. Kocha will remember them.')).toBeVisible()
 
   await page.goto('/memory')
   const items = page.getByTestId('memory')
@@ -98,7 +98,7 @@ test('one founder cannot read or change another founder through the app', async 
   await signIn(a, uniqueEmail('iso-a'))
   await say(a, 'My startup is Project Nyati, selling solar lamps to Zanzibar hotels.')
   await a.getByTestId('proposal').first().getByRole('button', { name: 'Remember' }).click()
-  await expect(a.getByText('Saved 1 to memory.')).toBeVisible()
+  await expect(a.getByText('You approved 1. Kocha will remember it.')).toBeVisible()
   const aExport = await (await a.request.get('/api/export')).json()
   const memoryId = aExport.memories[0].id as string
 
@@ -168,7 +168,7 @@ test('deleting the account removes everything', async ({ page }) => {
   await signIn(page, email)
   await say(page, 'My startup is a bus ticketing app for Dodoma.')
   await page.getByTestId('proposal').first().getByRole('button', { name: 'Remember' }).click()
-  await expect(page.getByText('Saved 1 to memory.')).toBeVisible()
+  await expect(page.getByText('You approved 1. Kocha will remember it.')).toBeVisible()
   await page.goto('/memory')
   await expect(page.getByTestId('memory')).toHaveCount(1)
   await page.getByLabel('Type DELETE to confirm').fill('DELETE')
