@@ -18,7 +18,7 @@ type UserRow = {
   last_seen: string
 }
 
-const usd = (n: number) => `$${Number(n).toFixed(n < 1 ? 4 : 2)}`
+const usd = (n: number) => (n === 0 ? '$0' : n < 0.01 ? `$${n.toPrecision(2)}` : `$${n.toFixed(2)}`)
 
 export default async function AdminPage() {
   const { user } = await currentUser()
@@ -64,7 +64,7 @@ export default async function AdminPage() {
           </div>
           <div className="kpi">
             Turns today<b>{todayRow?.turns ?? 0}</b>
-            {(todayUsers ?? []).length} active users
+            {((todayUsers ?? []) as UserRow[]).filter((u) => u.user_id).length} active users
           </div>
           <div className="kpi">
             Last 30 days<b>{usd(cost30)}</b>
@@ -124,7 +124,7 @@ export default async function AdminPage() {
           </table>
         </div>
 
-        <h2 style={{ marginBottom: 10 }}>By user, last 30 days</h2>
+        <h2 style={{ marginBottom: 10 }}>Top 25 users by cost, last 30 days</h2>
         <div className="table-wrap">
           <table>
             <thead>
@@ -139,7 +139,7 @@ export default async function AdminPage() {
             </thead>
             <tbody>
               {userRows.length ? (
-                userRows.map((u) => (
+                userRows.slice(0, 25).map((u) => (
                   <tr key={u.user_id ?? 'deleted'}>
                     <td>{u.email ?? <span className="muted">deleted accounts</span>}</td>
                     <td className="num">{u.turns}</td>

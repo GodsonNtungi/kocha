@@ -15,7 +15,9 @@ function runs() {
   for (const provider of ['openai', 'fake']) {
     const baseline = load(`baseline-${provider}.json`)
     const candidate = load(`latest-${provider}.json`)
-    if (baseline && candidate) return { baseline, candidate }
+    if (baseline && candidate && baseline.cases.some((c, i) => c.output !== candidate.cases[i]?.output)) {
+      return { baseline, candidate }
+    }
   }
   return null
 }

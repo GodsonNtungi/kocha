@@ -3,28 +3,30 @@ import { SignIn } from '@/components/SignIn'
 export default function Home() {
   return (
     <main className="landing">
-      <section>
+      <section className="landing-intro">
         <p className="wordmark">Kocha</p>
         <h1 style={{ marginTop: 28 }}>A coach that remembers, and tells you the truth.</h1>
         <p className="lede">
           Kocha is Kiswahili for coach. It helps founders think clearly, keep their commitments and test what they assume.
         </p>
-        <ul className="points">
-          <li>
-            <strong>It pushes back</strong>
-            When you state a guess as a fact, Kocha names it and asks how you will test it.
-          </li>
-          <li>
-            <strong>You decide what it remembers</strong>
-            Kocha suggests what to keep. Nothing is saved until you approve it.
-          </li>
-          <li>
-            <strong>Your data stays yours</strong>
-            See, edit, export or delete every memory. Delete your account and it is gone.
-          </li>
-        </ul>
       </section>
-      <SignIn />
+      <div className="landing-signin">
+        <SignIn />
+      </div>
+      <ul className="points">
+        <li>
+          <strong>It pushes back</strong>
+          When you state a guess as a fact, Kocha names it and asks how you will test it.
+        </li>
+        <li>
+          <strong>You decide what it remembers</strong>
+          Kocha suggests what to keep. Nothing is saved until you approve it.
+        </li>
+        <li>
+          <strong>Your data stays yours</strong>
+          See, edit, export or delete every memory. Delete your account and it is gone.
+        </li>
+      </ul>
     </main>
   )
 }
