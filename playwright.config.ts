@@ -1,0 +1,24 @@
+import { defineConfig, devices } from '@playwright/test'
+
+const port = 3100
+
+export default defineConfig({
+  testDir: 'e2e',
+  timeout: 60_000,
+  fullyParallel: true,
+  retries: 0,
+  reporter: [['list']],
+  use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
+  projects: [
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    { name: 'phone', use: { ...devices['Pixel 7'] }, grep: /@phone/ },
+  ],
+  webServer: {
+    command: `npm run build && npx next start -p ${port}`,
+    url: `http://localhost:${port}`,
+    timeout: 240_000,
+    reuseExistingServer: !process.env.CI,
+    // e2e always uses the offline coach: deterministic and free
+    env: { LLM_PROVIDER: 'fake', FAKE_STREAM_DELAY_MS: '0', ADMIN_EMAILS: 'admin@kocha.test', USER_PER_MINUTE_CAP: '6' },
+  },
+})

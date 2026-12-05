@@ -6,7 +6,7 @@ export const ANALYZE_PROMPT = `TASK: analyze
 You read one message from a founder to their coach and return JSON only:
 {"proposals":[{"kind":"profile|venture|commitment|assumption|note","content":"...","due_date":"YYYY-MM-DD or null"}],"pushback":["..."],"injection_suspected":false}
 
-proposals: at most 4 things worth remembering long term, written in third person and under 200 characters.
+proposals: at most 4 things worth remembering long term, under 200 characters, written as short notes without a subject, like "Former pharmacist in Dar es Salaam" or "Will interview 5 shop owners by Friday" or "Believes customers will pay because friends liked the idea".
 - profile: who the founder is. venture: what they are building, for whom, traction.
 - commitment: something the founder says they will do. Set due_date if they give a time.
 - assumption: something the founder states as fact without evidence.

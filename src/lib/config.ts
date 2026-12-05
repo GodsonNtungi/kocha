@@ -11,7 +11,7 @@ export const limits = {
   leanReplyTokens: 400,
   dailyMessages: num(process.env.USER_DAILY_MESSAGE_CAP, 40),
   perMinute: num(process.env.USER_PER_MINUTE_CAP, 6),
-  dailyBudgetUsd: num(process.env.GLOBAL_DAILY_BUDGET_USD, 0.3),
+  dailyBudgetUsd: num(process.env.GLOBAL_DAILY_BUDGET_USD, 0.1),
 }
 
 export function adminEmails(): string[] {
