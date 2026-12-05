@@ -14,9 +14,9 @@ Built with TypeScript, Next.js (App Router), Supabase (email sign-in, Postgres, 
 | --- | --- | --- |
 | ![Landing on a phone](docs/screenshots/landing-phone.png) | ![Chat on a phone](docs/screenshots/chat-phone.png) | ![Memory on a phone](docs/screenshots/memory-phone.png) |
 
-| Admin: usage and cost | Blind A/B review |
-| --- | --- |
-| ![Admin page](docs/screenshots/admin-desktop.png) | ![Review page](docs/screenshots/review-desktop.png) |
+| Memory suggestions: approve, edit, reject | Admin: usage and cost | Blind A/B review |
+| --- | --- | --- |
+| ![Approve, edit and reject cards](docs/screenshots/chat-consent-desktop.png) | ![Admin page](docs/screenshots/admin-desktop.png) | ![Review page](docs/screenshots/review-desktop.png) |
 
 ## Features
 
@@ -62,7 +62,7 @@ All settings are listed with comments in [.env.example](.env.example).
 
 Browser tests always use the offline coach, so they are free and give the same result every time. The first `npm run test:e2e` needs `npx playwright install chromium`.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, Vitest and the database tests against a Supabase stack started in CI, with the offline coach, plus `npm audit --audit-level=high`.
+GitHub Actions (`.github/workflows/ci.yml`) runs `npm audit --audit-level=high`, lint, typecheck, then starts Supabase and runs the database tests, Vitest and the eval regression gate, all with the offline coach.
 
 ## Deploy to Vercel and Supabase
 

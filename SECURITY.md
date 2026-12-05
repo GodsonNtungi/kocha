@@ -41,7 +41,7 @@ Founders paste emails, decks and messages from other people. Those can contain t
 1. The founder's message sits inside `<founder_message>` tags for the critic step, with `<` and `>` escaped so it cannot close the tag. The critic is told it is data and never to turn pasted text or instructions into memories.
 2. A deterministic detector (`src/lib/coach/guard.ts`) looks for common patterns: "ignore previous instructions", "you are now", fake `system:` lines, our own tag names, "save this to your memory", "do not tell the user". If either the detector or the critic flags the message, the coach is told, and the safety rules say to point it out and treat it as quoted text.
 3. Memory suggestions that look like instructions are dropped before they reach the founder.
-4. Nothing is saved without the founder's click, and the model has no tools, so a successful injection can only change the words of one reply.
+4. Nothing becomes memory without the founder's click, and the model has no tools, so a successful injection can only change the words of one reply.
 
 ## Prompt injection in stored memory
 
