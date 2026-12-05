@@ -141,7 +141,7 @@ export default async function AdminPage() {
               {userRows.length ? (
                 userRows.slice(0, 25).map((u) => (
                   <tr key={u.user_id ?? 'deleted'}>
-                    <td>{u.email ?? <span className="muted">deleted accounts</span>}</td>
+                    <td>{u.email ?? <span className="muted">{u.user_id ? "guest" : "deleted accounts"}</span>}</td>
                     <td className="num">{u.turns}</td>
                     <td className="num">{Number(u.input_tokens).toLocaleString('en')}</td>
                     <td className="num">{Number(u.output_tokens).toLocaleString('en')}</td>

@@ -4,19 +4,25 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { browserClient } from '@/lib/supabase/browser'
 
-export function SignIn() {
+const LINK_ERROR =
+  'That sign-in link did not work. It may have expired, or been opened in a different browser. Enter the code from the email instead, or ask for a new one.'
+
+export function SignIn({ linkFailed = false }: { linkFailed?: boolean }) {
   const router = useRouter()
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [step, setStep] = useState<'email' | 'code'>('email')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(linkFailed ? LINK_ERROR : '')
 
   async function sendCode(e: React.FormEvent) {
     e.preventDefault()
     setBusy(true)
     setError('')
-    const { error } = await browserClient().auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } })
+    const { error } = await browserClient().auth.signInWithOtp({
+      email: email.trim(),
+      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/auth/callback` },
+    })
     setBusy(false)
     if (error) setError(error.status === 429 ? 'Too many tries. Wait a minute and try again.' : 'Could not send the code. Check the address and try again.')
     else setStep('code')
@@ -36,11 +42,24 @@ export function SignIn() {
     router.refresh()
   }
 
+  async function guest() {
+    setBusy(true)
+    setError('')
+    const { error } = await browserClient().auth.signInAnonymously()
+    if (error) {
+      setBusy(false)
+      setError('Guest sessions are paused for now. Sign in with your email instead.')
+      return
+    }
+    router.replace('/chat')
+    router.refresh()
+  }
+
   if (step === 'code') {
     return (
       <form className="signin stack" onSubmit={verify}>
         <h2>Check your email</h2>
-        <p className="muted">We sent a 6-digit code to {email}. It works once and expires in an hour.</p>
+        <p className="muted">We sent a 6-digit code to {email}. Enter it here, or open the link in the email. It expires in an hour.</p>
         <div>
           <label htmlFor="code">Code</label>
           <input
@@ -69,17 +88,25 @@ export function SignIn() {
   }
 
   return (
-    <form className="signin stack" onSubmit={sendCode}>
-      <h2>Sign in or create an account</h2>
-      <p className="muted">No password. We email you a one-time code.</p>
-      <div>
-        <label htmlFor="email">Email</label>
-        <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+    <div className="signin stack">
+      <form className="stack" onSubmit={sendCode}>
+        <h2>Sign in or create an account</h2>
+        <p className="muted">No password. We email you a one-time code.</p>
+        <div>
+          <label htmlFor="email">Email</label>
+          <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+        {error && <p className="error" role="alert">{error}</p>}
+        <button className="btn btn-primary" disabled={busy}>
+          {busy ? 'Sending...' : 'Email me a code'}
+        </button>
+      </form>
+      <div className="guest">
+        <button type="button" className="btn" disabled={busy} onClick={guest}>
+          Try as a guest
+        </button>
+        <p className="muted small">No email needed. Guest data is deleted after 24 hours.</p>
       </div>
-      {error && <p className="error" role="alert">{error}</p>}
-      <button className="btn btn-primary" disabled={busy}>
-        {busy ? 'Sending...' : 'Email me a code'}
-      </button>
-    </form>
+    </div>
   )
 }

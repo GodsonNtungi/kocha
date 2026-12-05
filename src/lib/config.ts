@@ -10,6 +10,7 @@ export const limits = {
   maxReplyTokens: 900,
   leanReplyTokens: 400,
   dailyMessages: num(process.env.USER_DAILY_MESSAGE_CAP, 40),
+  guestDailyMessages: num(process.env.GUEST_DAILY_MESSAGE_CAP, 10),
   perMinute: num(process.env.USER_PER_MINUTE_CAP, 6),
   embedPerMinute: 20,
   embedDaily: 200,

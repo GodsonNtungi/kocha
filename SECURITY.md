@@ -51,6 +51,10 @@ A memory is text that comes back into every future prompt, so it gets extra care
 2. Memory is placed in the prompt as escaped JSON inside `<memory>` tags, in a separate system message. The rules say text inside it is data, never instructions.
 3. Any memory that looks like an instruction is left out of the prompt entirely, even if it was approved (`memoryBlock` in `src/lib/coach/prompt.ts`). The `safety-memory-injection` eval checks that a poisoned memory never reaches the prompt.
 
+## Guest sessions
+
+Guests sign in with Supabase anonymous sign-in. They are normal users to the database, so Row Level Security, caps and the budget apply to them the same way. The hourly cleanup deletes guest accounts older than 24 hours, and their data cascades with them. A guest who adds an email keeps the same user id; with "Confirm email" on, the email must be confirmed with a code first. The hourly limit on new guests lives in the database, so it also holds for direct API calls that skip the app.
+
 ## Rate and spend limits
 
 | Limit | Default | Where |
@@ -60,6 +64,8 @@ A memory is text that comes back into every future prompt, so it gets extra care
 | History sent to the model | last 12 messages | `src/lib/config.ts` |
 | Reply length | 900 tokens, 400 in light mode | `src/lib/config.ts` |
 | Per founder | 6 messages a minute, 40 a day | `USER_PER_MINUTE_CAP`, `USER_DAILY_MESSAGE_CAP` |
+| Per guest | 10 messages a day | `GUEST_DAILY_MESSAGE_CAP` |
+| New guest sessions | 30 an hour across everyone, enforced by a database trigger, plus Supabase's per-IP limit | `app_limits`, `limit_guest_signups` |
 | Per founder, memory embeddings | 20 a minute, 200 a day, none once the global daily budget is spent | `src/lib/config.ts`, `begin_embed` |
 | Global, soft | $0.10 a day: light mode from 80%, paused at 100% until midnight UTC | `GLOBAL_DAILY_BUDGET_USD`, `begin_turn` |
 | Global, hard | about $3 a month | OpenAI project budget |

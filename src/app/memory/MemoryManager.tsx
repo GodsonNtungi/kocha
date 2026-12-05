@@ -238,7 +238,7 @@ export function MemoryManager({ initial, retention, email }: { initial: Row[]; r
       <section className="panel danger-zone" aria-labelledby="h-delete">
         <h2 id="h-delete">Delete my account</h2>
         <p className="muted small" style={{ margin: '4px 0 12px' }}>
-          Deletes {email} and everything linked to it: memories, chats and settings. This cannot be undone. Export first if you
+          Deletes {email || "this guest session"} and everything linked to it: memories, chats and settings. This cannot be undone. Export first if you
           want a copy.
         </p>
         <label htmlFor="confirm-delete" className="small">Type DELETE to confirm</label>

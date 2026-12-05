@@ -24,6 +24,7 @@ Built with TypeScript, Next.js (App Router), Supabase (email sign-in, Postgres, 
 - **Memory across sessions.** Structured memory (about you, your venture, commitments with due dates and status, assumptions not yet tested) plus similarity search over approved notes with pgvector.
 - **Consent first.** After a message, Kocha suggests up to four things to remember. You approve, edit or reject each one. Suggestions wait as "pending", are never given to the coach until you approve them, and are deleted after 7 days if you do nothing.
 - **You control your data.** The "What Kocha remembers" page lets you edit items, change their status, export everything as JSON, delete one item or all of them, auto-delete after 7, 30, 90 or 365 days, and delete your account.
+- **Guest mode.** "Try as a guest" starts a session without an email (Supabase anonymous sign-in). Guests get the same isolation, a lower daily cap (10 messages), and a banner saying their data is deleted after 24 hours. Adding an email keeps the same account and all its memory.
 - **Strict isolation.** Row Level Security on every table: the database itself only returns rows that belong to the signed-in founder. The secret key never reaches the browser. Tests prove one founder cannot read or change another founder's data.
 - **LLM security.** Defences against prompt injection in pasted text and in stored memory, plain-text output with a strict content security policy, input size limits and rate limits. See [SECURITY.md](SECURITY.md).
 - **Cost control.** Tokens and estimated cost are logged per request and per founder. Each founder has a daily message cap and a per-minute limit. A global daily budget first makes Kocha lighter, then pauses live coaching. An `/admin` page shows all of it to allowlisted admins.
@@ -80,9 +81,10 @@ Do these in order. Plan for about 45 minutes.
 1. Create a project at supabase.com. Pick a region near your users.
 2. From this folder run `npx supabase login`, then `npx supabase link --project-ref <your-project-ref>`, then `npx supabase db push`. This creates the tables, policies, functions, and the hourly job (pg_cron) that deletes data past each founder's chosen retention.
 3. Authentication, URL configuration: set Site URL to your Vercel URL, for example `https://kocha.vercel.app`, and add it to Redirect URLs. If you use Vercel preview deployments, also add `https://*-<your-vercel-team>.vercel.app/**`.
-4. Authentication, email templates: edit "Magic link" and "Confirm signup" so the body shows the code with `{{ .Token }}`. You can paste `supabase/templates/code.html`. Kocha signs in with a 6-digit code, not a link.
-5. Authentication, SMTP: add a real email provider for anything beyond a demo. The built-in sender allows only a few emails an hour.
-6. Project Settings, API keys: copy the project URL, the publishable key and a secret key.
+4. Authentication, email templates: paste `supabase/templates/code.html` into "Magic link" and "Confirm signup", and `supabase/templates/email-change.html` into "Change email address". The sign-in email holds a 6-digit code and a link to `/auth/callback?token_hash=...`, which works in any browser. Default Supabase links (`?code=`) also work, but only in the browser that asked for them.
+5. Authentication, sign-in providers: turn on "Allow anonymous sign-ins" for guest mode, and keep "Confirm email" on so a guest has to prove an email before it is added. New guest sessions are capped at 30 an hour in the database; change the `guest_signups_per_hour` row in `app_limits` to tune it.
+6. Authentication, SMTP: add a real email provider for anything beyond a demo. The built-in sender allows only a few emails an hour.
+7. Project Settings, API keys: copy the project URL, the publishable key and a secret key.
 
 ### 3. Vercel
 
@@ -100,6 +102,7 @@ Do these in order. Plan for about 45 minutes.
 | `GLOBAL_DAILY_BUDGET_USD` | `0.10` |
 | `USER_DAILY_MESSAGE_CAP` | `40` |
 | `USER_PER_MINUTE_CAP` | `6` |
+| `GUEST_DAILY_MESSAGE_CAP` | `10` |
 | `ADMIN_EMAILS` | your email |
 
 3. Deploy. Open the site, sign in, send a message, and check that `/admin` shows the turn and its cost.

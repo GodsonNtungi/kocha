@@ -29,7 +29,7 @@ export default async function ChatPage({ searchParams }: PageProps<'/chat'>) {
 
   return (
     <>
-      <Header email={user.email} current="chat" />
+      <Header email={user.email} guest={!!user.is_anonymous} current="chat" />
       <main className="page">
         <Chat
           key={convo?.id ?? 'new'}

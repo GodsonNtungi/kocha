@@ -1,5 +1,11 @@
 import { defineConfig, devices } from '@playwright/test'
 
+try {
+  process.loadEnvFile('.env.local')
+} catch {
+  // CI writes .env.local with npm run env:local; without it the tests that need keys fail clearly
+}
+
 const port = 3100
 
 export default defineConfig({
@@ -19,6 +25,6 @@ export default defineConfig({
     timeout: 240_000,
     reuseExistingServer: !process.env.CI,
     // e2e always uses the offline coach: deterministic and free
-    env: { LLM_PROVIDER: 'fake', FAKE_STREAM_DELAY_MS: '0', ADMIN_EMAILS: 'admin@kocha.test', USER_PER_MINUTE_CAP: '6', GLOBAL_DAILY_BUDGET_USD: '1000' },
+    env: { LLM_PROVIDER: 'fake', FAKE_STREAM_DELAY_MS: '0', ADMIN_EMAILS: 'admin@kocha.test', USER_PER_MINUTE_CAP: '6', GLOBAL_DAILY_BUDGET_USD: '1000', GUEST_DAILY_MESSAGE_CAP: '3' },
   },
 })

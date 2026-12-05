@@ -12,7 +12,7 @@ export default async function MemoryPage() {
   ])
   return (
     <>
-      <Header email={user.email} current="memory" />
+      <Header email={user.email} guest={!!user.is_anonymous} current="memory" />
       <main className="page narrow">
         <div className="page-head">
           <h1>What Kocha remembers</h1>

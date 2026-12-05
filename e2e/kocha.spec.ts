@@ -56,8 +56,11 @@ test('sign in with an emailed code, coach pushes back, memory needs consent @pho
 test('memory page: edit, status, export, retention, delete one and delete all', async ({ page }) => {
   await signIn(page, uniqueEmail('mem'))
   await say(page, 'I will call 10 farmers by Friday. My company is a maize marketplace for Morogoro.')
-  for (let i = 0; i < 2; i++) await page.getByTestId('proposal').first().getByRole('button', { name: 'Remember' }).click()
-  await expect(page.getByTestId('proposal')).toHaveCount(0)
+  // wait for each card to go before clicking the next, or a fast second click lands on the same card
+  for (const left of [1, 0]) {
+    await page.getByTestId('proposal').first().getByRole('button', { name: 'Remember' }).click()
+    await expect(page.getByTestId('proposal')).toHaveCount(left)
+  }
 
   await page.goto('/memory')
   const commitment = page.getByTestId('memory').filter({ has: page.getByLabel('Due date') })

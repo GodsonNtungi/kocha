@@ -91,6 +91,12 @@ label { font-weight: 700; font-size: 0.95rem; display: block; margin-bottom: 6px
 .signin { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
 .points { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; max-width: 46ch; }
 .points li { color: var(--muted); }
+.guest { border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 8px; justify-items: start; }
+.guest-banner { background: var(--warn-soft); color: var(--warn); border-bottom: 1px solid #efdcbd; }
+.guest-banner-inner { max-width: 1120px; margin: 0 auto; padding: 8px var(--space); display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; font-size: 0.92rem; }
+.guest-banner form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.guest-banner input { width: 220px; padding: 6px 10px; }
+.guest-banner .btn { min-height: 34px; }
 .points strong { display: block; color: var(--ink); }
 @media (min-width: 880px) {
   .landing { grid-template-columns: 1.25fr 1fr; grid-template-areas: 'intro signin' 'points signin'; align-items: start; padding-top: 88px; column-gap: 48px; }

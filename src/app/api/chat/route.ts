@@ -13,10 +13,9 @@ import { finishTurn } from '@/lib/usage'
 
 export const maxDuration = 60
 
-const BLOCKED = {
-  rate: 'You are sending messages very fast. Wait a minute and try again.',
-  daily: `You have reached today's limit of ${limits.dailyMessages} messages. It resets at midnight UTC.`,
-}
+const RATE = 'You are sending messages very fast. Wait a minute and try again.'
+const DAILY = `You have reached today's limit of ${limits.dailyMessages} messages. It resets at midnight UTC.`
+const GUEST_DAILY = `Guest sessions get ${limits.guestDailyMessages} messages a day. Add your email above to keep going and keep your memory.`
 
 export async function POST(req: Request) {
   const { supabase, user } = await currentUser()
@@ -30,12 +29,12 @@ export async function POST(req: Request) {
 
   const { data: gate, error: gateError } = await adminClient().rpc('begin_turn', {
     p_user: user.id,
-    p_daily_cap: limits.dailyMessages,
+    p_daily_cap: user.is_anonymous ? limits.guestDailyMessages : limits.dailyMessages,
     p_per_minute: limits.perMinute,
     p_budget: limits.dailyBudgetUsd,
   })
   if (gateError || !gate) return fail(500, 'Could not start this turn.')
-  if (!gate.allowed) return fail(429, BLOCKED[gate.reason as keyof typeof BLOCKED] ?? 'Limit reached.')
+  if (!gate.allowed) return fail(429, gate.reason === 'rate' ? RATE : user.is_anonymous ? GUEST_DAILY : DAILY)
   const mode = gate.mode as Mode
   const eventId = gate.event_id as number
 

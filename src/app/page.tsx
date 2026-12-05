@@ -1,6 +1,8 @@
 import { SignIn } from '@/components/SignIn'
 
-export default function Home() {
+export default async function Home({ searchParams }: PageProps<'/'>) {
+  const params = await searchParams
+  const linkFailed = params.link === 'failed' || !!params.error_code
   return (
     <main className="landing">
       <section className="landing-intro">
@@ -11,7 +13,7 @@ export default function Home() {
         </p>
       </section>
       <div className="landing-signin">
-        <SignIn />
+        <SignIn linkFailed={linkFailed} />
       </div>
       <ul className="points">
         <li>

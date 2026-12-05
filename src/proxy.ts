@@ -17,6 +17,12 @@ export async function proxy(request: NextRequest) {
   })
   const { data } = await supabase.auth.getUser()
   const path = request.nextUrl.pathname
+  // email links that land on the home page (an older Site URL setup) still get signed in
+  if (path === '/' && (request.nextUrl.searchParams.has('code') || request.nextUrl.searchParams.has('token_hash'))) {
+    const target = new URL('/auth/callback', request.url)
+    target.search = request.nextUrl.search
+    return NextResponse.redirect(target)
+  }
   if (!data.user && PRIVATE.some((p) => path === p || path.startsWith(`${p}/`))) {
     return NextResponse.redirect(new URL('/', request.url))
   }

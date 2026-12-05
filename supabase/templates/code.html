@@ -1,4 +1,5 @@
-<h2>Your Kocha sign-in code</h2>
-<p>Enter this code to sign in:</p>
+<h2>Sign in to Kocha</h2>
+<p>Enter this code in Kocha:</p>
 <p style="font-size:24px;font-weight:bold;letter-spacing:4px">{{ .Token }}</p>
+<p>Or open this link in any browser: <a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email">sign in to Kocha</a></p>
 <p>If you did not ask for this, you can ignore this email.</p>
