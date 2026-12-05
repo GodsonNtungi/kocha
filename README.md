@@ -1,85 +1,91 @@
 # Kocha
 
-Kocha (Kiswahili for coach) is an AI coach for early-stage founders. It remembers who you are, what you are building, what you promised to do and what you still have not tested. It asks questions and pushes back instead of cheering you on. It only remembers what you approve.
+Kocha (Kiswahili for "coach") is an AI coach for early-stage founders. It remembers who you are, what you are building, what you promised to do and which beliefs you have not tested yet, and it brings them up when they matter. It asks questions and pushes back instead of cheering you on. It only remembers what you approve, and you can read, edit, export or delete everything it keeps.
 
-Built with TypeScript, Next.js (App Router), Supabase (Auth, Postgres, pgvector, Row Level Security) and OpenAI. Installable as a Progressive Web App.
+Built with TypeScript, Next.js (App Router), Supabase (email sign-in, Postgres, pgvector, Row Level Security) and OpenAI. It installs on a phone as a Progressive Web App (a website that can be added to the home screen like an app).
 
-| Coach | What Kocha remembers |
-| --- | --- |
-| ![Chat on desktop](docs/screenshots/chat-desktop.png) | ![Memory page](docs/screenshots/memory-desktop.png) |
+## Screenshots
 
-| Phone | Admin: usage and cost | Blind A/B review |
+| Landing | Coach | What Kocha remembers |
 | --- | --- | --- |
-| ![Chat on a phone](docs/screenshots/chat-phone.png) | ![Admin page](docs/screenshots/admin-desktop.png) | ![Review page](docs/screenshots/review-desktop.png) |
+| ![Landing page](docs/screenshots/landing-desktop.png) | ![Chat on desktop](docs/screenshots/chat-desktop.png) | ![Memory page](docs/screenshots/memory-desktop.png) |
 
-## What it does
+| Phone: landing | Phone: chat | Phone: memory |
+| --- | --- | --- |
+| ![Landing on a phone](docs/screenshots/landing-phone.png) | ![Chat on a phone](docs/screenshots/chat-phone.png) | ![Memory on a phone](docs/screenshots/memory-phone.png) |
 
-- **Coach chat with streaming replies.** Candid by design: a candour rubric in the prompt, a critic step that reads each message first, and a guard that strips flattering openers from the stream.
-- **Memory across sessions.** Structured memory (about you, your venture, commitments with due dates and status, assumptions not yet tested) plus vector search over approved notes with pgvector.
-- **Consent first.** Kocha proposes what to remember. You approve, edit or reject each item. Nothing is used until you approve it.
-- **You control your data.** The "What Kocha remembers" page lets you edit, change status, export everything as JSON, delete one item or all of them, set auto-delete after 7, 30, 90 or 365 days, and delete your account for real.
-- **Strict isolation.** Row Level Security on every table, every query runs as the signed-in user, the service key never reaches the browser. Tests prove one founder cannot read or change another founder's data.
-- **LLM security.** Defences against prompt injection in pasted text and in stored memory, safe output (plain text only, strict content security policy), input size limits, rate limits. See [SECURITY.md](SECURITY.md).
-- **Cost control.** Tokens and estimated cost logged per request and per user, a per-user daily message cap, a per-minute limit, and a global daily budget that first goes light and then pauses. An `/admin` page shows it all to allowlisted admins.
-- **Evals.** 21 cases with rubrics, an LLM judge, a blind A/B review page and a regression command that fails if a change makes things worse. See [EVALS.md](EVALS.md).
+| Admin: usage and cost | Blind A/B review |
+| --- | --- |
+| ![Admin page](docs/screenshots/admin-desktop.png) | ![Review page](docs/screenshots/review-desktop.png) |
+
+## Features
+
+- **Coach chat with streamed replies.** Candid by design: candour rules in the prompt, a critic step that reads each message first and notes claims without evidence, and a guard that removes flattering openers from the reply as it streams.
+- **Memory across sessions.** Structured memory (about you, your venture, commitments with due dates and status, assumptions not yet tested) plus similarity search over approved notes with pgvector.
+- **Consent first.** After a message, Kocha suggests up to four things to remember. You approve, edit or reject each one. Suggestions wait as "pending", are never given to the coach until you approve them, and are deleted after 7 days if you do nothing.
+- **You control your data.** The "What Kocha remembers" page lets you edit items, change their status, export everything as JSON, delete one item or all of them, auto-delete after 7, 30, 90 or 365 days, and delete your account.
+- **Strict isolation.** Row Level Security on every table: the database itself only returns rows that belong to the signed-in founder. The secret key never reaches the browser. Tests prove one founder cannot read or change another founder's data.
+- **LLM security.** Defences against prompt injection in pasted text and in stored memory, plain-text output with a strict content security policy, input size limits and rate limits. See [SECURITY.md](SECURITY.md).
+- **Cost control.** Tokens and estimated cost are logged per request and per founder. Each founder has a daily message cap and a per-minute limit. A global daily budget first makes Kocha lighter, then pauses live coaching. An `/admin` page shows all of it to allowlisted admins.
+- **Evals.** 21 test conversations with rubrics, an LLM judge, a blind A/B review page and a regression command that fails when a change makes things worse. See [EVALS.md](EVALS.md).
 
 How it fits together: [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Run it locally
+## Quick start (local)
 
 You need Node 22 or newer and Docker.
 
 1. `npm ci`
-2. `npx supabase start` (the first run downloads images, a few minutes)
-3. `npm run env:local` writes `.env.local` with the local Supabase keys
-4. Optional: put your OpenAI key in `.env.local` as `OPENAI_API_KEY=...`. Without a key, a rule-based offline coach replies, so you can still try every feature.
+2. `npx supabase start` starts Postgres, auth and a mail catcher in Docker. The first run downloads images and takes a few minutes. It also applies the migration in `supabase/migrations/`.
+3. `npm run env:local` writes `.env.local` with the local Supabase URL and keys. It keeps any values you already set there.
+4. Optional: add `OPENAI_API_KEY=...` to `.env.local`. Without a key, a rule-based offline coach replies, so every feature still works at no cost.
 5. `npm run dev` and open http://localhost:3000
-6. Sign in with any email. Read the 6-digit code at http://127.0.0.1:54324 (the local mail catcher).
+6. Sign in with any email. Read the 6-digit code in the local mail catcher at http://127.0.0.1:54324
 
-`admin@kocha.test` is the local admin. Change `ADMIN_EMAILS` in `.env.local` to use your own.
+`admin@kocha.test` is the local admin. Change `ADMIN_EMAILS` in `.env.local` to use your own email.
 
-## Checks
+All settings are listed with comments in [.env.example](.env.example).
+
+## Tests and evals
 
 | Command | What it does |
 | --- | --- |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript |
-| `npm test` | Unit tests and real-database isolation tests (Vitest, needs `npx supabase start`) |
-| `npm run test:db` | Database tests: RLS on every table, no grants to signed-out users |
-| `npm run test:e2e` | Browser tests (Playwright): sign-in by email code, chat, consent, export, delete, isolation, limits, admin |
+| `npm test` | Unit tests and real-database isolation tests (Vitest). Needs `npx supabase start`. |
+| `npm run test:db` | Database tests (pgTAP): RLS on every table, no access for signed-out visitors, no direct access to the cap and admin functions |
+| `npm run test:e2e` | Browser tests (Playwright): sign-in by email code, chat, consent, export, delete, isolation, limits, admin, install |
 | `npm run eval` | Run the eval set. Uses OpenAI if a key is set, otherwise the offline coach |
-| `npm run eval:regress` | Run evals and fail if any category is worse than the saved baseline |
+| `npm run eval:regress` | Run evals and fail if any group is worse than the saved baseline |
 | `npm run eval:baseline` | Run evals and save the result as the new baseline |
 | `npm run build` | Production build |
 
-End-to-end tests always use the offline coach, so they are free and give the same result every time. The first `npm run test:e2e` needs `npx playwright install chromium`.
+Browser tests always use the offline coach, so they are free and give the same result every time. The first `npm run test:e2e` needs `npx playwright install chromium`.
 
 ## Deploy to Vercel and Supabase
 
-About 45 minutes. Do these in order.
+Do these in order. Plan for about 45 minutes.
 
-### 1. OpenAI key with a spending cap
+### 1. OpenAI project with a spending cap
 
 1. At platform.openai.com, create a new project called `kocha`.
-2. In the project's limits, set a monthly budget of $3. OpenAI stops requests at that limit. This is the hard cap.
-3. Optional but good: in the project's model limits, allow only `gpt-5.4-mini` and `text-embedding-3-small`.
-4. Create an API key inside that project. Copy it once. Never put it in code or in a `NEXT_PUBLIC_` variable.
-
-The app adds its own softer cap on top: `GLOBAL_DAILY_BUDGET_USD=0.10`, about $3 a month. At 80% of it Kocha switches to light mode (shorter replies, no memory suggestions). At 100% it pauses live coaching until midnight UTC and says so. Each founder also has `USER_DAILY_MESSAGE_CAP` and `USER_PER_MINUTE_CAP`. One real coach turn costs about $0.003, so $3 is roughly 1,000 turns.
+2. In the project's limits, set a monthly budget of $3. This is the hard cap.
+3. Optional: in the project's model limits, allow only `gpt-5.4-mini` and `text-embedding-3-small`.
+4. Create an API key inside that project. Never put it in code or in a variable that starts with `NEXT_PUBLIC_`.
 
 ### 2. Supabase project
 
 1. Create a project at supabase.com. Pick a region near your users.
-2. From this folder: `npx supabase login`, then `npx supabase link --project-ref <your-project-ref>`, then `npx supabase db push`. This creates the tables, policies, functions and the hourly retention job.
-3. In Authentication, URL configuration: set Site URL to your Vercel URL and add it to the redirect URLs.
-4. In Authentication, email templates: edit "Magic link" and "Confirm signup" so the body shows the code with `{{ .Token }}`. You can paste `supabase/templates/code.html`.
-5. In Authentication, SMTP: add a real email provider for anything beyond a demo. The built-in sender has a very low hourly limit.
-6. In Project Settings, API keys: copy the project URL, the publishable key and a secret key.
+2. From this folder run `npx supabase login`, then `npx supabase link --project-ref <your-project-ref>`, then `npx supabase db push`. This creates the tables, policies, functions, and the hourly job (pg_cron) that deletes data past each founder's chosen retention.
+3. Authentication, URL configuration: set Site URL to your Vercel URL, for example `https://kocha.vercel.app`, and add it to Redirect URLs. If you use Vercel preview deployments, also add `https://*-<your-vercel-team>.vercel.app/**`.
+4. Authentication, email templates: edit "Magic link" and "Confirm signup" so the body shows the code with `{{ .Token }}`. You can paste `supabase/templates/code.html`. Kocha signs in with a 6-digit code, not a link.
+5. Authentication, SMTP: add a real email provider for anything beyond a demo. The built-in sender allows only a few emails an hour.
+6. Project Settings, API keys: copy the project URL, the publishable key and a secret key.
 
 ### 3. Vercel
 
 1. Push this folder to a GitHub repository and import it at vercel.com.
-2. Add these environment variables for Production and Preview:
+2. Add these environment variables for Production (and Preview if you use it):
 
 | Name | Value |
 | --- | --- |
@@ -94,7 +100,19 @@ The app adds its own softer cap on top: `GLOBAL_DAILY_BUDGET_USD=0.10`, about $3
 | `USER_PER_MINUTE_CAP` | `6` |
 | `ADMIN_EMAILS` | your email |
 
-3. Deploy. Open the site, sign in with your email, send a message, and check that `/admin` shows the turn and its cost.
+3. Deploy. Open the site, sign in, send a message, and check that `/admin` shows the turn and its cost.
+
+## Cost
+
+Two caps work together:
+
+1. **Hard cap at OpenAI.** The OpenAI project is capped at about $3 a month. Past that, OpenAI refuses requests.
+2. **Soft cap in the app.** `GLOBAL_DAILY_BUDGET_USD=0.10` is about $3 a month. Before each turn the app adds up today's estimated spend (UTC day):
+   - below 80%: normal replies;
+   - from 80%: light mode, with shorter replies and no memory suggestions;
+   - at 100%: live coaching pauses until midnight UTC. Kocha says so and lists your open commitments, and the memory page still works.
+
+Each founder also has `USER_DAILY_MESSAGE_CAP` (default 40 a day) and `USER_PER_MINUTE_CAP` (default 6 a minute). Real per-turn cost shows on `/admin`. Supabase and Vercel free tiers cover a demo of this size.
 
 ## Project layout
 
@@ -105,4 +123,5 @@ src/lib/llm        provider interface, OpenAI and offline providers, pricing
 supabase           migration (schema, RLS, functions), database tests, email template
 evals              cases, judge, runner, saved results
 tests, e2e         Vitest and Playwright tests
+docs/screenshots   screenshots used above
 ```
