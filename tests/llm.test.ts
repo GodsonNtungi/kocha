@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { offlineReply, coachOnce } from '@/lib/coach/turn'
+import { coachOnce, estimateUsage, offlineReply } from '@/lib/coach/turn'
 import { costUsd } from '@/lib/llm/pricing'
 import { fakeEmbedding, fakeProvider } from '@/lib/llm/fake'
 import type { Provider } from '@/lib/llm/types'
@@ -61,5 +61,25 @@ describe('coach turn', () => {
     const text = offlineReply([{ kind: 'commitment', content: 'Call 5 schools', state: 'open' }])
     expect(text).toMatch(/spending limit/)
     expect(text).toContain('- Call 5 schools')
+  })
+})
+
+describe('usage when the provider reports none', () => {
+  it('estimates tokens from text length', async () => {
+    const silent: Provider = {
+      ...fakeProvider(),
+      async *streamChat() {
+        yield 'Who has paid you so far?'
+        return { model: 'x', inputTokens: 0, outputTokens: 0 }
+      },
+    }
+    const r = await coachOnce(silent, { message: 'My idea', today: '2026-12-05' })
+    const chat = r.usages.at(-1)!
+    expect(chat.outputTokens).toBe(Math.ceil('Who has paid you so far?'.length / 4))
+    expect(chat.inputTokens).toBeGreaterThan(100)
+  })
+
+  it('estimateUsage counts prompt and reply characters', () => {
+    expect(estimateUsage('m', [{ role: 'user', content: 'x'.repeat(40) }], 'y'.repeat(9))).toEqual({ model: 'm', inputTokens: 10, outputTokens: 3 })
   })
 })

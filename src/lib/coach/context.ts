@@ -5,10 +5,16 @@ import type { MemoryItem } from './types'
 export type Known = MemoryItem & { status: string }
 
 // Both loaders use the founder's own RLS-scoped client. Shared by the chat route and the leakage evals.
+// all: every row, only for de-duplicating proposals. active: approved rows, the only ones a prompt may see.
 export async function loadKnown(supabase: SupabaseClient) {
-  const { data } = await supabase.from('memories').select('id, kind, content, state, due_date, status').order('created_at').limit(200)
-  const known = (data ?? []) as Known[]
-  return { known, memories: known.filter((m) => m.status === 'active' && m.kind !== 'note') }
+  const { data } = await supabase
+    .from('memories')
+    .select('id, kind, content, state, due_date, status')
+    .order('created_at', { ascending: false })
+    .limit(200)
+  const all = (data ?? []) as Known[]
+  const active = all.filter((m) => m.status === 'active')
+  return { all, active, memories: active.filter((m) => m.kind !== 'note') }
 }
 
 export async function loadRelated(supabase: SupabaseClient, provider: Provider, message: string) {

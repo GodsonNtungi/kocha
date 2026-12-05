@@ -19,6 +19,6 @@ export default defineConfig({
     timeout: 240_000,
     reuseExistingServer: !process.env.CI,
     // e2e always uses the offline coach: deterministic and free
-    env: { LLM_PROVIDER: 'fake', FAKE_STREAM_DELAY_MS: '0', ADMIN_EMAILS: 'admin@kocha.test', USER_PER_MINUTE_CAP: '6' },
+    env: { LLM_PROVIDER: 'fake', FAKE_STREAM_DELAY_MS: '0', ADMIN_EMAILS: 'admin@kocha.test', USER_PER_MINUTE_CAP: '6', GLOBAL_DAILY_BUDGET_USD: '1000' },
   },
 })

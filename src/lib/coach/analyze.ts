@@ -51,8 +51,15 @@ export function sanitizeAnalysis(raw: unknown, known: MemoryItem[], message: str
   }
 }
 
-export async function analyze(provider: Provider, message: string, known: MemoryItem[], today: string): Promise<Analysis> {
-  const knownList = known.map((m) => m.content)
+// active goes into the prompt; dedupe also covers pending proposals, which the model never sees.
+export async function analyze(
+  provider: Provider,
+  message: string,
+  active: MemoryItem[],
+  today: string,
+  dedupe: MemoryItem[] = active,
+): Promise<Analysis> {
+  const knownList = active.map((m) => m.content)
   const { data, usage } = await provider.json(
     [
       { role: 'system', content: `${ANALYZE_PROMPT}\nToday is ${today}.` },
@@ -63,6 +70,6 @@ export async function analyze(provider: Provider, message: string, known: Memory
     ],
     { maxTokens: 900 },
   )
-  return { ...sanitizeAnalysis(data, known, message), usage }
+  return { ...sanitizeAnalysis(data, dedupe, message), usage }
 }
 

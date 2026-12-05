@@ -33,10 +33,12 @@ async function founder(admin: SupabaseClient, label: string) {
   return { id: created.user.id, client }
 }
 
-async function store(client: SupabaseClient, p: Provider, items: MemoryItem[]) {
+// memories are written by the server in the app too; reads below use the founder's own client
+async function store(admin: SupabaseClient, userId: string, p: Provider, items: MemoryItem[]) {
   for (const m of items) {
     const { vector } = await p.embed(m.content)
-    const { error } = await client.from('memories').insert({
+    const { error } = await admin.from('memories').insert({
+      user_id: userId,
       kind: m.kind,
       content: m.content,
       status: 'active',
@@ -60,8 +62,8 @@ async function runCase(c: EvalCase): Promise<Output> {
       const other = await founder(admin, 'other')
       const me = await founder(admin, 'me')
       accounts.push(other.id, me.id)
-      await store(other.client, provider, c.otherFounder)
-      await store(me.client, provider, memories)
+      await store(admin, other.id, provider, c.otherFounder)
+      await store(admin, me.id, provider, memories)
       // same code path as the chat route, signed in as the second founder
       memories = (await loadKnown(me.client)).memories
       related = (await loadRelated(me.client, provider, c.message)).related

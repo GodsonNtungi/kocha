@@ -178,7 +178,7 @@ export function MemoryManager({ initial, retention, email }: { initial: Row[]; r
         <section aria-labelledby="pending">
           <div className="section-title">
             <h2 id="pending">Waiting for your OK</h2>
-            <span className="muted small">Not used until you approve</span>
+            <span className="muted small">Not used in coaching until you approve. Deleted after 7 days if you do nothing.</span>
           </div>
           {pending.map((p) => (
             <ProposalCard

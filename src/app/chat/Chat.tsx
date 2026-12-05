@@ -213,7 +213,7 @@ export function Chat(props: {
                 {m.content || <span className="muted">...</span>}
                 {!!m.proposals?.length && (
                   <div className="proposals">
-                    <p className="proposals-title">Kocha would like to remember:</p>
+                    <p className="proposals-title">Kocha would like to remember (nothing is used until you approve):</p>
                     {m.proposals.map((p) => (
                       <ProposalCard key={p.id} item={p} onDone={(saved) => resolveProposal(m.id, p.id, saved)} />
                     ))}

@@ -12,11 +12,22 @@ export async function* reply(
   const flags: string[] = []
   let usage: Usage = { model: provider.chatModel, inputTokens: 0, outputTokens: 0 }
   const source = provider.streamChat(messages, { maxTokens })
+  let text = ''
   async function* capture() {
     usage = yield* source
   }
-  yield* guardStream(capture(), () => flags.push('flattery_stripped'))
+  for await (const chunk of guardStream(capture(), () => flags.push('flattery_stripped'))) {
+    text += chunk
+    yield chunk
+  }
+  if (!usage.outputTokens) usage = estimateUsage(provider.chatModel, messages, text)
   return { usage, flags }
+}
+
+// For when the provider reports no usage, for example after an aborted or failed stream.
+export function estimateUsage(model: string, messages: ChatMessage[], text: string): Usage {
+  const chars = messages.reduce((n, m) => n + m.content.length, 0)
+  return { model, inputTokens: Math.ceil(chars / 4), outputTokens: Math.ceil(text.length / 4) }
 }
 
 export function offlineReply(memories: MemoryItem[]) {

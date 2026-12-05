@@ -3,8 +3,8 @@
     "provider": "fake",
     "model": "fake-coach",
     "variant": "no-candour",
-    "ranAt": "2026-12-05T12:42:24.334Z",
-    "commit": "407bea4"
+    "ranAt": "2026-12-05T12:49:47.159Z",
+    "commit": "1e798da"
   },
   "summary": {
     "coaching": {

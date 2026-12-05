@@ -1,4 +1,5 @@
 import 'server-only'
+import { limits } from './config'
 import { costUsd, sumUsage } from './llm/pricing'
 import type { Usage } from './llm/types'
 import { adminClient } from './supabase/admin'
@@ -11,12 +12,19 @@ export async function finishTurn(eventId: number, model: string, usages: Usage[]
     .eq('id', eventId)
 }
 
-export async function logEmbed(userId: string, usage: Usage) {
-  await adminClient().from('usage_events').insert({
-    user_id: userId,
-    kind: 'embed',
-    model: usage.model,
-    input_tokens: usage.inputTokens,
-    cost_usd: costUsd([usage]),
+// Reserves an embedding call within the per-user caps. Returns null when a cap is reached.
+export async function beginEmbed(userId: string): Promise<number | null> {
+  const { data, error } = await adminClient().rpc('begin_embed', {
+    p_user: userId,
+    p_per_minute: limits.embedPerMinute,
+    p_daily_cap: limits.embedDaily,
   })
+  return error ? null : (data as number | null)
+}
+
+export async function finishEmbed(eventId: number, usage: Usage) {
+  await adminClient()
+    .from('usage_events')
+    .update({ model: usage.model, input_tokens: usage.inputTokens, cost_usd: costUsd([usage]) })
+    .eq('id', eventId)
 }
