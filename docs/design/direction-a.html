@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kocha - Direction A: The Evidence Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f5f3; --surface: #fff; --ink: #17201b; --muted: #57615b; --line: #dde2de; --line-strong: #c4ccc6;
+  --accent: #1d5c46; --accent-soft: #e4eee8;
+  --untested: #57615b; --untested-soft: #eceeec;
+  --testing: #7d4a00; --testing-soft: #fbefdc;
+  --confirmed: #1d5c46; --confirmed-soft: #e4eee8;
+  --wrong: #9b2a20; --wrong-soft: #f7e5e2;
+  --r: 12px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 'Atkinson Hyperlegible Next', system-ui, sans-serif; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+h1, h2, h3, p { margin: 0; }
+h1, .serif { font-family: 'Newsreader', Georgia, serif; font-weight: 600; letter-spacing: -0.01em; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* header */
+.top { background: var(--surface); border-bottom: 1px solid var(--line); }
+.top-in { max-width: 1360px; margin: 0 auto; height: 60px; padding: 0 24px; display: flex; align-items: center; gap: 28px; }
+.mark { font-weight: 700; font-size: 1.2rem; }
+.tabs { display: flex; gap: 4px; }
+.tabs a { color: var(--muted); text-decoration: none; font-weight: 600; padding: 8px 12px; border-radius: 8px; }
+.tabs a[aria-current] { color: var(--ink); background: var(--accent-soft); }
+.top .review { margin-left: auto; }
+.btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface); font-weight: 700; font-size: .92rem; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 11px; background: var(--ink); color: #fff; font-size: .78rem; }
+
+.page { max-width: 1360px; margin: 0 auto; padding: 28px 24px 120px; }
+
+/* snapshot */
+.snap { display: grid; grid-template-columns: 1.2fr repeat(3, 1fr); gap: 16px; align-items: stretch; margin-bottom: 28px; }
+.snap > :first-child { align-self: end; }
+.snap h1 { font-size: 2.1rem; line-height: 1.1; }
+.snap .sub { color: var(--muted); margin-top: 6px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.stat b { display: block; font-family: 'Newsreader', Georgia, serif; font-weight: 600; font-size: 1.9rem; line-height: 1.1; }
+.stat span { color: var(--muted); font-size: .9rem; }
+.stat .next { font-weight: 700; font-size: 1rem; display: block; margin-top: 2px; }
+
+/* board + detail */
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+.section-head h2 { font-size: 1.15rem; }
+.section-head p { color: var(--muted); font-size: .9rem; }
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.col { background: #eceeeb; border-radius: var(--r); padding: 10px; min-height: 360px; }
+.col h3 { font-size: .9rem; display: flex; justify-content: space-between; align-items: center; padding: 4px 4px 10px; }
+.col h3 .n { color: var(--muted); font-weight: 600; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.card { display: block; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+.card:hover { border-color: var(--line-strong); }
+.card[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.card p { font-weight: 600; line-height: 1.35; }
+.card .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; color: var(--muted); font-size: .82rem; }
+.meter { display: inline-flex; gap: 3px; }
+.meter i { width: 14px; height: 6px; border-radius: 3px; background: var(--line); }
+.meter.big i { width: 100%; height: 10px; }
+.meter.big { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+
+.detail { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; position: sticky; top: 16px; }
+.detail .kicker { color: var(--muted); font-size: .85rem; }
+.detail h2 { font-family: 'Newsreader', Georgia, serif; font-size: 1.45rem; line-height: 1.2; margin: 4px 0 16px; }
+.stepper { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; margin-bottom: 18px; }
+.stepper button { border: 0; background: var(--surface); padding: 9px 4px; font-size: .82rem; font-weight: 700; color: var(--muted); }
+.stepper button + button { border-left: 1px solid var(--line-strong); }
+.stepper button[aria-pressed="true"] { color: var(--ink); }
+.block { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+.block h3 { font-size: .95rem; margin-bottom: 6px; display: flex; justify-content: space-between; }
+.block h3 span { color: var(--muted); font-weight: 400; font-size: .88rem; }
+.conf-read { font-size: .9rem; color: var(--muted); margin-top: 6px; }
+.test p { font-size: .95rem; }
+.test .due { margin-top: 8px; font-size: .88rem; color: var(--testing); font-weight: 700; }
+.log { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.log li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: .92rem; }
+.log .mk { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-weight: 700; font-size: .85rem; }
+.log .for { background: var(--confirmed-soft); color: var(--confirmed); }
+.log .against { background: var(--wrong-soft); color: var(--wrong); }
+.log time { display: block; color: var(--muted); font-size: .8rem; }
+.add { display: grid; gap: 8px; margin-top: 12px; }
+.add input { font: inherit; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; }
+.add .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ask { margin-top: 14px; width: 100%; justify-content: center; }
+
+/* promises */
+.promises { margin-top: 36px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.day { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-height: 150px; }
+.day.today { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.day .d { font-size: .82rem; color: var(--muted); font-weight: 700; margin-bottom: 8px; }
+.day.today .d { color: var(--ink); }
+.prom { font-size: .85rem; line-height: 1.3; padding: 8px; border-radius: 8px; background: var(--bg); margin-bottom: 6px; }
+.prom.kept { background: var(--confirmed-soft); }
+.prom.missed { background: var(--wrong-soft); }
+.prom .st { display: block; font-size: .75rem; font-weight: 700; margin-top: 4px; }
+.prom.kept .st { color: var(--confirmed); }
+.prom.missed .st { color: var(--wrong); }
+.prom.open .st { color: var(--muted); }
+.history { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.history .big { font-family: 'Newsreader', Georgia, serif; font-size: 2rem; font-weight: 600; }
+.weeks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 16px 0 8px; align-items: end; height: 90px; }
+.weeks div { display: grid; gap: 3px; align-content: end; height: 100%; }
+.weeks i { height: 12px; border-radius: 3px; background: var(--confirmed); }
+.weeks i.m { background: var(--wrong-soft); border: 1px solid #e3b9b3; }
+.weeks span { font-size: .72rem; color: var(--muted); text-align: center; }
+.history p { color: var(--muted); font-size: .9rem; }
+.legend { display: flex; gap: 14px; font-size: .8rem; color: var(--muted); margin-bottom: 10px; }
+.legend i { display: inline-block; width: 12px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+.dock { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); }
+.dock-in { max-width: 1360px; margin: 0 auto; padding: 12px 24px; display: flex; gap: 10px; }
+.dock input { flex: 1; font: inherit; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px; }
+.phone-only { display: none; }
+
+/* phone */
+@media (max-width: 720px) {
+  .top-in { padding: 0 16px; height: 54px; }
+  .tabs, .top .review { display: none; }
+  .phone-only { display: revert; }
+  .page { padding: 16px 16px 150px; }
+  .snap { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .snap > :first-child { grid-column: 1 / -1; }
+  .snap h1 { font-size: 1.6rem; }
+  .snap .stat:last-child { grid-column: 1 / -1; }
+  .work, .promises { grid-template-columns: 1fr; }
+  .section-head { display: grid; gap: 2px; }
+  .filter { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; }
+  .filter button { flex: none; border: 1px solid var(--line-strong); background: var(--surface); border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: .88rem; }
+  .filter button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .board { display: block; }
+  .col { background: none; padding: 0; min-height: 0; }
+  .col:not(.on) { display: none; }
+  .col h3 { display: none; }
+  .detail { position: static; }
+  .week { grid-template-columns: 1fr; }
+  .day { min-height: 0; display: grid; grid-template-columns: 64px 1fr; gap: 8px; align-items: start; }
+  .day:not(.has) { display: none; }
+  .dock { bottom: 64px; }
+  .dock-in { padding: 10px 16px; }
+  .dock .btn { display: none; }
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; height: 64px; background: var(--surface); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); }
+  .tabbar a { display: grid; place-items: center; text-decoration: none; color: var(--muted); font-weight: 700; font-size: .85rem; }
+  .tabbar a[aria-current] { color: var(--ink); box-shadow: inset 0 3px 0 var(--ink); }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <span class="mark">Kocha</span>
+    <nav class="tabs" aria-label="Main">
+      <a href="#" aria-current="page">This week</a>
+      <a href="#">Guesses</a>
+      <a href="#">Promises</a>
+      <a href="#">Talk</a>
+    </nav>
+    <button class="btn review">Sunday review <span class="count">4</span></button>
+  </div>
+</header>
+
+<main class="page">
+  <section class="snap" aria-label="This week at a glance">
+    <div>
+      <h1>Week of 1 December</h1>
+      <p class="sub">Barber booking app, Dar es Salaam. 2 promises due before Sunday.</p>
+    </div>
+    <div class="stat"><b>3 of 7</b><span>guesses tested so far</span></div>
+    <div class="stat"><b>9 of 13</b><span>promises kept, last 6 weeks</span></div>
+    <div class="stat"><span>Next due, Thursday</span><span class="next">Call 10 barbers in Kariakoo</span></div>
+  </section>
+
+  <div class="work">
+    <section aria-labelledby="g">
+      <div class="section-head">
+        <h2 id="g">Your guesses</h2>
+        <p>Move a guess to Testing when you have a plan to check it.</p>
+      </div>
+      <div class="filter phone-only" role="group" aria-label="Show"></div>
+      <div class="board" id="board"></div>
+    </section>
+
+    <aside class="detail" id="detail" aria-label="Selected guess"></aside>
+  </div>
+
+  <section class="promises" aria-labelledby="p">
+    <div>
+      <div class="section-head">
+        <h2 id="p">Your promises this week</h2>
+        <p>Tap a promise to mark it kept, move it, or drop it.</p>
+      </div>
+      <div class="week">
+        <div class="day has"><div class="d">Mon 1</div><div class="prom kept">Write the 5 interview questions<span class="st">Kept</span></div></div>
+        <div class="day has"><div class="d">Tue 2</div><div class="prom missed">Visit 3 barbershops in Sinza<span class="st">Missed - moved to Sat</span></div></div>
+        <div class="day"><div class="d">Wed 3</div></div>
+        <div class="day has today"><div class="d">Thu 4 - today</div><div class="prom open">Call 10 barbers in Kariakoo<span class="st">3 of 10 so far</span></div></div>
+        <div class="day has"><div class="d">Fri 5</div><div class="prom open">Price test: ask for a 5,000 TZS deposit<span class="st">Linked to a guess</span></div></div>
+        <div class="day has"><div class="d">Sat 6</div><div class="prom open">Visit 3 barbershops in Sinza<span class="st">Second try</span></div></div>
+        <div class="day"><div class="d">Sun 7</div></div>
+      </div>
+    </div>
+    <div class="history">
+      <h2 style="font-size:1.05rem">Promise record</h2>
+      <p class="big">9 kept, 4 missed</p>
+      <div class="weeks" aria-label="Kept and missed promises per week, last 6 weeks">
+        <div><i></i><i></i><i class="m"></i><span>27 Oct</span></div>
+        <div><i></i><i class="m"></i><span>3 Nov</span></div>
+        <div><i></i><i></i><i></i><span>10 Nov</span></div>
+        <div><i></i><i class="m"></i><span>17 Nov</span></div>
+        <div><i></i><i></i><span>24 Nov</span></div>
+        <div><i></i><i class="m"></i><span>1 Dec</span></div>
+      </div>
+      <div class="legend"><span><i style="background:var(--confirmed)"></i>Kept</span><span><i style="background:var(--wrong-soft);border:1px solid #e3b9b3"></i>Missed</span></div>
+      <p>Missed promises cluster on site visits. Kocha will ask about that in Sunday's review.</p>
+    </div>
+  </section>
+</main>
+
+<div class="dock">
+  <form class="dock-in" onsubmit="return false">
+    <label class="sr" for="ask" style="position:absolute;left:-9999px">Ask Kocha</label>
+    <input id="ask" placeholder="Tell Kocha what happened, or ask about a guess">
+    <button class="btn btn-primary">Send</button>
+  </form>
+</div>
+<nav class="tabbar phone-only" aria-label="Main">
+  <a href="#" aria-current="page">Week</a><a href="#">Guesses</a><a href="#">Promises</a><a href="#">Talk</a>
+</nav>
+
+<script>
+const COLS = [
+  ['untested', 'Not tested', 'var(--untested)'],
+  ['testing', 'Testing', 'var(--testing)'],
+  ['confirmed', 'Confirmed', 'var(--confirmed)'],
+  ['wrong', 'Proved wrong', 'var(--wrong)'],
+]
+const guesses = [
+  { id: 1, state: 'testing', text: 'Barbers will pay 20,000 TZS a month', test: 'Show the price to 10 barbers in Kariakoo and ask for a 5,000 TZS deposit. Proved wrong if fewer than 3 pay.', due: 'Fri 5 Dec',
+    log: [['for', 'Juma (Kariakoo) paid the deposit on the spot', '3 Dec'], ['against', 'Two shops said 20,000 is a month of chair rent', '3 Dec'], ['against', 'Mama Neema: "I would pay 10,000 at most"', '2 Dec']] },
+  { id: 2, state: 'testing', text: 'Clients want to book ahead instead of walking in', test: 'Ask 20 clients waiting in line if they would have booked. Proved wrong if fewer than 8 say yes.', due: 'Sat 6 Dec', log: [['for', '6 of 9 clients in Sinza said yes', '2 Dec']] },
+  { id: 3, state: 'untested', text: 'Barbers check their phones between cuts', log: [] },
+  { id: 4, state: 'untested', text: 'M-Pesa is the only payment method needed', log: [] },
+  { id: 5, state: 'untested', text: 'I can build the full app in 2 weeks', log: [] },
+  { id: 6, state: 'confirmed', text: 'Busy shops lose clients who will not wait', log: [['for', '4 of 5 owners named it as their top problem', '25 Nov'], ['for', 'Counted 7 walk-outs in 2 hours at one shop', '27 Nov']] },
+  { id: 7, state: 'wrong', text: 'Barbers want a website for their shop', log: [['against', '0 of 8 cared; all use Instagram and WhatsApp', '20 Nov']] },
+]
+let selected = 1
+let phoneCol = 'testing'
+
+function score(g) {
+  const f = g.log.filter((l) => l[0] === 'for').length, a = g.log.length - f
+  return { f, a, level: g.state === 'confirmed' ? 5 : g.state === 'wrong' ? 0 : Math.max(1, Math.min(4, 2 + f - a)) }
+}
+function meter(level, color, big) {
+  return `<span class="meter${big ? ' big' : ''}" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<i style="${i <= level ? `background:${color}` : ''}"></i>`).join('')}</span>`
+}
+function render() {
+  document.getElementById('board').innerHTML = COLS.map(([key, label, color]) => {
+    const items = guesses.filter((g) => g.state === key)
+    return `<div class="col${key === phoneCol ? ' on' : ''}"><h3><span><span class="dot" style="background:${color}"></span>${label}</span><span class="n">${items.length}</span></h3>${items.map((g) => {
+      const s = score(g)
+      return `<button class="card" aria-pressed="${g.id === selected}" onclick="pick(${g.id})"><p>${g.text}</p><span class="meta">${meter(s.level, color)}<span>${g.log.length ? `${g.log.length} evidence` : 'No evidence yet'}${g.due ? ` - ${g.due}` : ''}</span></span></button>`
+    }).join('')}</div>`
+  }).join('')
+  document.querySelector('.filter').innerHTML = COLS.map(([key, label]) => `<button aria-pressed="${key === phoneCol}" onclick="phoneCol='${key}';render()">${label} ${guesses.filter((g) => g.state === key).length}</button>`).join('')
+
+  const g = guesses.find((x) => x.id === selected)
+  const s = score(g)
+  const color = COLS.find((c) => c[0] === g.state)[2]
+  const words = ['Proved wrong', 'Weak', 'Mixed', 'Leaning yes', 'Strong', 'Confirmed'][s.level]
+  document.getElementById('detail').innerHTML = `
+    <p class="kicker">Guess, saved 28 Nov from a chat</p>
+    <h2>${g.text}</h2>
+    <div class="stepper" role="group" aria-label="Status">${COLS.map(([key, label]) => `<button aria-pressed="${g.state === key}" style="${g.state === key ? `background:var(--${key}-soft)` : ''}" onclick="move('${key}')">${label}</button>`).join('')}</div>
+    <h3 style="font-size:.95rem;margin-bottom:8px">How sure you can be</h3>
+    ${meter(s.level, color, true)}
+    <p class="conf-read">${words}: ${s.f} for, ${s.a} against</p>
+    ${g.test ? `<div class="block test"><h3>The test <span>Edit</span></h3><p>${g.test}</p><p class="due">Verdict due ${g.due}</p></div>` : `<div class="block"><h3>No test yet</h3><p style="color:var(--muted);font-size:.92rem">A guess becomes useful when you know what would prove it wrong.</p><button class="btn" style="margin-top:10px" onclick="move('testing')">Plan a test with Kocha</button></div>`}
+    <div class="block"><h3>Evidence <span>${g.log.length}</span></h3>
+      <ul class="log">${g.log.map(([k, t, d]) => `<li><span class="mk ${k}" aria-label="${k === 'for' ? 'Supports' : 'Against'}">${k === 'for' ? '+' : '-'}</span><span>${t}<time>${d}</time></span></li>`).join('') || '<li style="display:block;color:var(--muted)">Nothing logged yet.</li>'}</ul>
+      <form class="add" onsubmit="return false"><label for="ev" style="position:absolute;left:-9999px">What did you learn?</label><input id="ev" placeholder="What did you learn?"><div class="row"><button class="btn" onclick="log('for')">Supports it</button><button class="btn" onclick="log('against')">Goes against it</button></div></form>
+    </div>`
+}
+function pick(id) { selected = id; render() }
+function move(state) { guesses.find((g) => g.id === selected).state = state; phoneCol = state; render() }
+function log(kind) {
+  const el = document.getElementById('ev')
+  if (!el.value.trim()) return el.focus()
+  guesses.find((g) => g.id === selected).log.unshift([kind, el.value.trim(), 'Today'])
+  render()
+}
+render()
+</script>
+</body>
+</html>

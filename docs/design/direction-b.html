@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kocha - Direction B: Talk, then act</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f6f4; --surface: #fff; --ink: #141c18; --muted: #59635d; --line: #dfe3e0; --line-strong: #c3cbc5;
+  --accent: #1d5c46; --accent-soft: #e3eee8; --accent-ink: #fff;
+  --amber: #7d4a00; --amber-soft: #fbefdc; --red: #9b2a20; --red-soft: #f7e5e2;
+  --r: 12px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16.5px/1.55 'Public Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.sr { position: absolute; left: -9999px; }
+
+.top { background: var(--bg); border-bottom: 1px solid var(--line); }
+.top-in { max-width: 1200px; margin: 0 auto; height: 58px; padding: 0 24px; display: flex; align-items: center; gap: 24px; }
+.mark { font-weight: 700; font-size: 1.15rem; }
+.tabs { display: flex; gap: 4px; }
+.tabs a { color: var(--muted); text-decoration: none; font-weight: 600; padding: 8px 12px; border-radius: 8px; }
+.tabs a[aria-current] { color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface); font-weight: 600; font-size: .93rem; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn-quiet { border-color: transparent; background: none; color: var(--muted); }
+
+.frame-label { max-width: 1200px; margin: 0 auto; padding: 28px 24px 0; color: var(--muted); font-size: .85rem; font-weight: 600; }
+.layout { max-width: 1200px; margin: 0 auto; padding: 16px 24px 32px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; }
+.thread { display: grid; gap: 22px; max-width: 720px; }
+.you { justify-self: end; max-width: 85%; background: var(--surface); border: 1px solid var(--line); border-radius: 16px 16px 4px 16px; padding: 12px 16px; }
+.coach .who { font-size: .82rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.coach > p + p { margin-top: 10px; }
+mark { background: none; color: inherit; text-decoration: underline 2px var(--amber); text-underline-offset: 3px; }
+
+.heard { margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.heard-head { padding: 12px 16px; font-size: .88rem; color: var(--muted); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
+.item { padding: 14px 16px; }
+.item + .item { border-top: 1px solid var(--line); }
+.kind { font-size: .8rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.kind.guess { color: var(--amber); }
+.kind.promise { color: var(--accent); }
+.kind::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.item .what { font-weight: 600; margin: 2px 0 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions .btn { min-height: 40px; }
+.done-line { color: var(--muted); font-size: .9rem; }
+.done-line b { color: var(--ink); }
+
+.builder { margin-top: 10px; border: 1px solid var(--line-strong); border-radius: 12px; padding: 14px; background: var(--bg); display: grid; gap: 12px; }
+.builder label { font-weight: 700; font-size: .9rem; display: block; margin-bottom: 6px; }
+.builder textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; resize: vertical; background: var(--surface); }
+.hint { font-size: .85rem; color: var(--muted); margin-top: 4px; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.choices button { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 10px; padding: 8px 12px; font-weight: 600; font-size: .9rem; }
+.choices button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.checkin { border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 14px 16px; }
+.checkin .when { font-size: .82rem; color: var(--muted); margin-bottom: 4px; }
+
+.composer { position: sticky; bottom: 0; background: var(--bg); padding: 14px 0 18px; border-top: 1px solid var(--line); display: flex; gap: 8px; margin-top: 8px; }
+.composer input { flex: 1; font: inherit; padding: 11px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); }
+
+/* ledger rail */
+.rail { display: grid; gap: 16px; align-content: start; position: sticky; top: 16px; align-self: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.panel h2 { font-size: 1rem; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.panel h2 span { font-weight: 500; font-size: .85rem; color: var(--muted); }
+.todo { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.todo label { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; padding: 6px 0; font-size: .95rem; cursor: pointer; }
+.todo input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.todo small { display: block; color: var(--muted); font-size: .82rem; }
+.todo small.late { color: var(--red); font-weight: 600; }
+.todo input:checked + span { color: var(--muted); }
+.todo input:checked + span .t { text-decoration: line-through; }
+.test { padding: 8px 0; }
+.test + .test { border-top: 1px solid var(--line); }
+.test p { font-size: .95rem; font-weight: 600; }
+.bar { height: 8px; border-radius: 4px; background: var(--line); margin: 8px 0 4px; overflow: hidden; display: flex; }
+.bar i { display: block; height: 100%; }
+.test small { color: var(--muted); font-size: .82rem; }
+.streak { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; margin: 4px 0 8px; }
+.streak i { aspect-ratio: 1; border-radius: 4px; background: var(--line); }
+.streak i.k { background: var(--accent); }
+.streak i.m { background: var(--red-soft); box-shadow: inset 0 0 0 1px #e3b9b3; }
+.panel p.s { font-size: .88rem; color: var(--muted); }
+.review-cta { display: grid; gap: 10px; }
+
+/* review frame */
+.review { max-width: 1200px; margin: 0 auto; padding: 16px 24px 64px; }
+.review-card { max-width: 640px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 28px; }
+.progress { display: flex; gap: 6px; margin-bottom: 20px; }
+.progress i { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
+.progress i.on { background: var(--ink); }
+.review-card .step { font-size: .88rem; color: var(--muted); }
+.review-card h2 { font-size: 1.5rem; line-height: 1.25; margin: 6px 0 4px; }
+.review-card .due { color: var(--muted); margin-bottom: 18px; }
+.verdict { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+.verdict button { min-height: 56px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); font-weight: 700; }
+.verdict button[aria-pressed="true"] { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+.why h3 { font-size: .95rem; margin-bottom: 8px; }
+.coach-note { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font-size: .95rem; }
+.coach-note b { color: var(--accent); }
+.review-foot { display: flex; justify-content: space-between; margin-top: 22px; }
+
+.phone-only { display: none; }
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .top-in { padding: 0 16px; height: 54px; }
+  .tabs { display: none; }
+  .phone-only { display: revert; }
+  .layout { grid-template-columns: 1fr; padding: 12px 16px 24px; gap: 0; }
+  .rail { display: none; }
+  .frame-label { padding: 20px 16px 0; }
+  .peek { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 14px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; font-size: .9rem; }
+  .peek b { font-weight: 700; }
+  .actions .btn { flex: 1 1 auto; }
+  .actions .btn-quiet { flex: 0 0 auto; }
+  .review-foot { flex-direction: column-reverse; gap: 8px; }
+  .review-foot > .btn { align-self: flex-start; }
+  .composer { padding: 10px 0 12px; }
+  .review { padding: 12px 16px 96px; }
+  .review-card { padding: 20px; }
+  .review-card h2 { font-size: 1.3rem; }
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; height: 62px; background: var(--surface); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); }
+  .tabbar a { display: grid; place-items: center; text-decoration: none; color: var(--muted); font-weight: 700; font-size: .88rem; }
+  .tabbar a[aria-current] { color: var(--ink); box-shadow: inset 0 3px 0 var(--ink); }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <span class="mark">Kocha</span>
+    <nav class="tabs" aria-label="Main">
+      <a href="#" aria-current="page">Talk</a>
+      <a href="#">Ledger</a>
+      <a href="#">Sunday review</a>
+    </nav>
+  </div>
+</header>
+
+<p class="frame-label">Screen 1 - Talk. Every pushback ends in something you can do.</p>
+<div class="layout">
+  <main class="thread" aria-label="Conversation">
+    <button class="peek phone-only" aria-label="Open your ledger"><span><b>This week:</b> 2 promises due, 2 tests running</span><span aria-hidden="true">Open</span></button>
+
+    <div class="you">I'm building a booking app for barbers in Dar es Salaam. Everyone I talk to loves it, so I'll launch the full version by next Friday and charge 20,000 TZS a month.</div>
+
+    <div class="coach">
+      <p class="who">Kocha</p>
+      <p><mark>"Everyone I talk to loves it"</mark> is a feeling, not a fact. How many barbers did you talk to, and how many said they would pay 20,000 TZS a month?</p>
+      <p><mark>"Full version by next Friday"</mark> is a big promise. What is the smallest thing you could put in front of real barbers this week?</p>
+
+      <div class="heard" aria-label="What Kocha heard">
+        <div class="heard-head"><span>Kocha heard 2 things. Nothing is kept unless you say so.</span></div>
+        <div class="item" id="g1">
+          <span class="kind guess">Guess</span>
+          <p class="what">Barbers will pay 20,000 TZS a month</p>
+          <div class="actions" id="g1-actions">
+            <button class="btn btn-primary" onclick="openTest()">Turn into a test</button>
+            <button class="btn">I have proof</button>
+            <button class="btn btn-quiet">Not now</button>
+          </div>
+          <form class="builder" id="builder" onsubmit="return startTest()">
+            <div>
+              <label for="wrong">What result would prove this wrong?</label>
+              <textarea id="wrong" rows="2">Fewer than 3 of 10 barbers pay a 5,000 TZS deposit</textarea>
+              <p class="hint">Kocha suggested this. Change it if it does not fit.</p>
+            </div>
+            <div>
+              <span style="font-weight:700;font-size:.9rem;display:block;margin-bottom:6px" id="by">Verdict by</span>
+              <div class="choices" role="group" aria-labelledby="by">
+                <button type="button" aria-pressed="true" onclick="pickDate(this)">Fri 12 Dec</button>
+                <button type="button" aria-pressed="false" onclick="pickDate(this)">Mon 15 Dec</button>
+                <button type="button" aria-pressed="false" onclick="pickDate(this)">Pick a date</button>
+              </div>
+            </div>
+            <div class="actions"><button class="btn btn-primary">Start the test</button><button type="button" class="btn btn-quiet" onclick="closeTest()">Cancel</button></div>
+          </form>
+        </div>
+        <div class="item">
+          <span class="kind promise">Promise</span>
+          <p class="what">Launch the full version by Fri 12 Dec</p>
+          <div class="actions">
+            <button class="btn btn-primary">Keep the date</button>
+            <button class="btn">Make it smaller</button>
+            <button class="btn">Change the date</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="checkin">
+      <p class="when">Kocha, Thursday 4 Dec - the day your promise was due</p>
+      <p>You said you would call 10 barbers in Kariakoo today. How did it go?</p>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn btn-primary">Done, here is what I learned</button>
+        <button class="btn">Partly</button>
+        <button class="btn">Move it to Monday</button>
+      </div>
+    </div>
+
+    <form class="composer" onsubmit="return false">
+      <label class="sr" for="msg">Message to Kocha</label>
+      <input id="msg" placeholder="Write to Kocha">
+      <button class="btn btn-primary">Send</button>
+    </form>
+  </main>
+
+  <aside class="rail" aria-label="Your ledger">
+    <section class="panel">
+      <h2>Promises this week <span>2 due</span></h2>
+      <ul class="todo">
+        <li><label><input type="checkbox"><span>Call 10 barbers in Kariakoo<small>Due today</small></span></label></li>
+        <li><label><input type="checkbox"><span>Visit 3 shops in Sinza<small class="late">2 days late</small></span></label></li>
+        <li><label><input type="checkbox" checked><span><span class="t">Write the 5 interview questions</span><small>Kept Mon 1 Dec</small></span></label></li>
+      </ul>
+    </section>
+    <section class="panel">
+      <h2>Tests running <span>2</span></h2>
+      <div class="test">
+        <p>Barbers will pay 20,000 TZS a month</p>
+        <div class="bar" aria-label="1 result for, 2 against"><i style="width:33%;background:var(--accent)"></i><i style="width:67%;background:var(--red-soft)"></i></div>
+        <small>1 for, 2 against - verdict Fri 12 Dec</small>
+      </div>
+      <div class="test">
+        <p>Clients want to book ahead</p>
+        <div class="bar" aria-label="6 results for, 3 against"><i style="width:67%;background:var(--accent)"></i><i style="width:33%;background:var(--red-soft)"></i></div>
+        <small>6 for, 3 against - verdict Sat 6 Dec</small>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Your record <span>last 14 days</span></h2>
+      <div class="streak" aria-label="Last 14 days: 7 kept, 2 missed, 5 with nothing due">
+        <i class="k"></i><i></i><i class="k"></i><i class="k"></i><i class="m"></i><i></i><i></i><i class="k"></i><i class="m"></i><i class="k"></i><i></i><i class="k"></i><i class="k"></i><i></i>
+      </div>
+      <p class="s">7 kept, 2 missed. Both misses were shop visits.</p>
+    </section>
+    <section class="panel review-cta">
+      <h2>Sunday review <span>about 4 minutes</span></h2>
+      <p class="s">5 things to close: 3 promises, 2 tests.</p>
+      <button class="btn">Start review</button>
+    </section>
+  </aside>
+</div>
+
+<p class="frame-label">Screen 2 - Sunday review. One item at a time, nothing to type unless you want to.</p>
+<section class="review" aria-label="Sunday review">
+  <div class="review-card">
+    <div class="progress" aria-label="Item 2 of 5"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+    <p class="step">Promise 2 of 5</p>
+    <h2>Visit 3 barbershops in Sinza</h2>
+    <p class="due">Due Tue 2 Dec. You made this promise on 28 Nov.</p>
+    <div class="verdict" role="group" aria-label="Did you keep it?">
+      <button aria-pressed="false">Kept</button>
+      <button aria-pressed="false">Partly</button>
+      <button aria-pressed="true">Missed</button>
+    </div>
+    <div class="why">
+      <h3>What got in the way?</h3>
+      <div class="choices" role="group" aria-label="What got in the way">
+        <button aria-pressed="false">No time</button>
+        <button aria-pressed="true">Felt awkward</button>
+        <button aria-pressed="false">Not important now</button>
+        <button aria-pressed="false">Something else</button>
+      </div>
+    </div>
+    <p class="coach-note"><b>Kocha:</b> This is the second shop visit you have moved. Would it be easier to start with one shop you already get your hair cut at?</p>
+    <div class="review-foot">
+      <button class="btn btn-quiet">Back</button>
+      <div class="actions"><button class="btn">Drop it</button><button class="btn btn-primary">Try again Sat 6 Dec</button></div>
+    </div>
+  </div>
+</section>
+
+<nav class="tabbar phone-only" aria-label="Main"><a href="#" aria-current="page">Talk</a><a href="#">Ledger</a><a href="#">Review</a></nav>
+
+<script>
+const builder = document.getElementById('builder')
+const acts = document.getElementById('g1-actions')
+function openTest() { builder.hidden = false; acts.hidden = true; document.getElementById('wrong').focus() }
+function closeTest() { builder.hidden = true; acts.hidden = false }
+function pickDate(b) { b.parentNode.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)) }
+function startTest() {
+  const d = builder.querySelector('[aria-pressed="true"]').textContent
+  builder.outerHTML = `<p class="done-line"><b>Test started.</b> Kocha will ask for the result on ${d}. <a href="#">See it in your ledger</a></p>`
+  return false
+}
+// mockup opens with the builder showing, as if "Turn into a test" was tapped
+openTest()
+document.activeElement.blur()
+</script>
+</body>
+</html>
