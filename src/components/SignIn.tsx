@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { browserClient } from '@/lib/supabase/browser'
+import { verifyEmailCode } from '@/lib/verify-code'
 
 const LINK_ERROR =
   'That sign-in link did not work. It may have expired, or been opened in a different browser. Enter the code from the email instead, or ask for a new one.'
@@ -32,7 +33,7 @@ export function SignIn({ linkFailed = false }: { linkFailed?: boolean }) {
     e.preventDefault()
     setBusy(true)
     setError('')
-    const { error } = await browserClient().auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' })
+    const { error } = await verifyEmailCode(browserClient(), email.trim(), code.trim())
     if (error) {
       setBusy(false)
       setError('That code did not work. Check it, or ask for a new one.')

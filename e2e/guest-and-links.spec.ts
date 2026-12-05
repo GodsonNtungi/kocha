@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { expect, test } from '@playwright/test'
-import { codeIn, nextEmail, say, uniqueEmail } from './helpers'
+import { codeIn, nextEmail, say, signIn, uniqueEmail } from './helpers'
 
 test.beforeAll(async () => {
   // the hourly guest limit is covered by the database tests; lift it so repeated local runs do not hit it
@@ -103,4 +103,13 @@ test('offline page only when the device is offline', async ({ page, context }) =
   await context.route('**/chat', (route) => route.abort('connectionfailed'))
   await page.goto('/chat').catch(() => {})
   await expect(page.getByRole('heading', { name: 'You are offline' })).toHaveCount(0)
+})
+
+test('a user created earlier but never confirmed can ask for a new code and sign in', async ({ page }) => {
+  const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } })
+  const email = uniqueEmail('unconfirmed')
+  const { error } = await admin.auth.admin.createUser({ email, email_confirm: false })
+  expect(error).toBeNull()
+  await signIn(page, email)
+  await expect(page.getByText('What are you working on?')).toBeVisible()
 })
