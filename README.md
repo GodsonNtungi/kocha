@@ -6,21 +6,23 @@ Built with TypeScript, Next.js (App Router), Supabase (email sign-in, Postgres, 
 
 ## Screenshots
 
+![What Kocha does](docs/screenshots/features-desktop.png)
+
 | Talk: what Kocha heard | Turn a guess into a test | Ledger: a test and its evidence |
 | --- | --- | --- |
-| ![Chat with one-tap actions and a check-in](docs/screenshots/chat-desktop.png) | ![Test builder inside the chat](docs/screenshots/chat-test-desktop.png) | ![Ledger with a guess under test](docs/screenshots/ledger-desktop.png) |
+| ![Chat reply with underlines and what Kocha heard](docs/screenshots/chat-desktop.png) | ![Test builder inside the chat](docs/screenshots/chat-test-desktop.png) | ![Ledger with a guess under test](docs/screenshots/ledger-desktop.png) |
 
 | Weekly review | What Kocha remembers | Landing |
 | --- | --- | --- |
 | ![Weekly review card](docs/screenshots/weekly-desktop.png) | ![Memory page](docs/screenshots/memory-desktop.png) | ![Landing page](docs/screenshots/landing-desktop.png) |
 
-| Phone: talk | Phone: test builder | Phone: ledger | Phone: review |
-| --- | --- | --- | --- |
-| ![Chat on a phone](docs/screenshots/chat-phone.png) | ![Test builder on a phone](docs/screenshots/chat-test-phone.png) | ![Ledger on a phone](docs/screenshots/ledger-phone.png) | ![Review on a phone](docs/screenshots/weekly-phone.png) |
+| Phone: talk | Phone: test builder | Phone: ledger |
+| --- | --- | --- |
+| ![Chat on a phone](docs/screenshots/chat-phone.png) | ![Test builder on a phone](docs/screenshots/chat-test-phone.png) | ![Ledger on a phone](docs/screenshots/ledger-phone.png) |
 
-| Phone: landing | Phone: memory | Admin: usage and cost | Blind A/B review |
-| --- | --- | --- | --- |
-| ![Landing on a phone](docs/screenshots/landing-phone.png) | ![Memory on a phone](docs/screenshots/memory-phone.png) | ![Admin page](docs/screenshots/admin-desktop.png) | ![Review page](docs/screenshots/review-desktop.png) |
+| Phone: review | Phone: memory | Phone: landing |
+| --- | --- | --- |
+| ![Review on a phone](docs/screenshots/weekly-phone.png) | ![Memory on a phone](docs/screenshots/memory-phone.png) | ![Landing on a phone](docs/screenshots/landing-phone.png) |
 
 The design references and the two directions considered are in [docs/design](docs/design/DIRECTIONS.md).
 
