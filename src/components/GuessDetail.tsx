@@ -51,7 +51,7 @@ export function GuessDetail({ guess, ledger, today }: { guess: LedgerMemory; led
     <form className="builder" onSubmit={savePlan}>
       <div>
         <label htmlFor={`plan-${guess.id}`}>What result would prove this wrong?</label>
-        <textarea id={`plan-${guess.id}`} rows={2} maxLength={500} value={plan} onChange={(e) => setPlan(e.target.value)} autoFocus />
+        <textarea id={`plan-${guess.id}`} rows={4} maxLength={500} value={plan} onChange={(e) => setPlan(e.target.value)} autoFocus />
       </div>
       <DateChoice today={today} value={date} onChange={setDate} label="Verdict by" />
       <div className="row">

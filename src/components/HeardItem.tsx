@@ -80,7 +80,7 @@ export function HeardItem({ item, today, onDone }: { item: ProposalItem; today: 
         >
           <div>
             <label htmlFor={`plan-${item.id}`}>What result would prove this wrong?</label>
-            <textarea id={`plan-${item.id}`} rows={2} maxLength={500} value={plan} onChange={(e) => setPlan(e.target.value)} autoFocus
+            <textarea id={`plan-${item.id}`} rows={4} maxLength={500} value={plan} onChange={(e) => setPlan(e.target.value)} autoFocus
               placeholder="For example: fewer than 3 of the next 10 people I ask pay a deposit" />
             {item.test_plan && <p className="hint">Kocha suggested this. Change it if it does not fit.</p>}
           </div>
