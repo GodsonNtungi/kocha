@@ -40,14 +40,14 @@ export function CheckIn({ item, ledger, today, onClose }: { item: LedgerMemory; 
         <div className="builder">
           <DateChoice today={today} value={date} onChange={setDate} label="New date" />
           <div className="row">
-            <button className="btn btn-primary btn-small" disabled={busy || !date} onClick={move}>Move it</button>
+            <button className="btn btn-primary btn-small" disabled={busy || !date} onClick={move}>{busy ? 'Saving...' : 'Move it'}</button>
             <button className="btn btn-small btn-quiet" onClick={() => setMoving(false)}>Cancel</button>
           </div>
         </div>
       ) : (
         <div className="row">
           <button className="btn btn-primary btn-small" disabled={busy} onClick={() => run(() => ledger.record(item.id, { type: 'review', verdict: 'kept' }))}>
-            I kept it
+            {busy ? 'Saving...' : 'I kept it'}
           </button>
           <button className="btn btn-small" disabled={busy} onClick={() => setMoving(true)}>Move the date</button>
           <button className="btn btn-small btn-quiet" disabled={busy} onClick={onClose}>Ask me later</button>

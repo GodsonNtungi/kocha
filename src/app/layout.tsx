@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from 'next'
-import { Public_Sans } from 'next/font/google'
+import { Anton, Public_Sans } from 'next/font/google'
 import { ServiceWorker } from '@/components/ServiceWorker'
 import './globals.css'
 
-const body = Public_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-body' })
+const body = Public_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-body' })
+const display = Anton({ subsets: ['latin'], weight: '400', variable: '--font-display' })
 
 export const metadata: Metadata = {
   title: 'Kocha - a candid coach for founders',
@@ -12,11 +13,11 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'Kocha', statusBarStyle: 'default' },
 }
 
-export const viewport: Viewport = { themeColor: '#f5f6f4', width: 'device-width', initialScale: 1 }
+export const viewport: Viewport = { themeColor: '#ff8fcf', width: 'device-width', initialScale: 1 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={body.variable}>
+    <html lang="en" className={`${body.variable} ${display.variable}`}>
       <body>
         {children}
         <ServiceWorker />

@@ -55,7 +55,7 @@ export function GuessDetail({ guess, ledger, today }: { guess: LedgerMemory; led
       </div>
       <DateChoice today={today} value={date} onChange={setDate} label="Verdict by" />
       <div className="row">
-        <button className="btn btn-primary btn-small" disabled={busy || !plan.trim() || !date}>Save the test</button>
+        <button className="btn btn-primary btn-small" disabled={busy || !plan.trim() || !date}>{busy ? 'Saving...' : 'Save the test'}</button>
         <button type="button" className="btn btn-small btn-quiet" onClick={() => setPlanning(false)}>Cancel</button>
       </div>
     </form>

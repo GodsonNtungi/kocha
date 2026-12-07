@@ -18,7 +18,8 @@ export function HeardItem({ item, today, onDone }: { item: ProposalItem; today: 
   const [text, setText] = useState(item.content)
   const [plan, setPlan] = useState(item.test_plan ?? '')
   const [date, setDate] = useState(item.due_date ?? (item.kind === 'assumption' ? defaultVerdictDate(today) : ''))
-  const [busy, setBusy] = useState(false)
+  // which action is in flight, so only that button says it is saving
+  const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState('')
   const box = useRef<HTMLDivElement>(null)
 
@@ -27,21 +28,21 @@ export function HeardItem({ item, today, onDone }: { item: ProposalItem; today: 
     if (mode !== 'idle') box.current?.scrollIntoView({ block: 'nearest' })
   }, [mode])
 
-  async function keep(body: Record<string, unknown> = {}) {
-    setBusy(true)
+  async function keep(body: Record<string, unknown> = {}, tag = 'keep') {
+    setBusy(tag)
     setError('')
     try {
       onDone(await call<SavedMemory>(`/api/memories/${item.id}`, 'PATCH', { approve: true, ...body }))
     } catch (e) {
       setError((e as Error).message)
-      setBusy(false)
+      setBusy(null)
     }
   }
 
   async function drop() {
-    setBusy(true)
+    setBusy('drop')
     const res = await fetch(`/api/memories/${item.id}`, { method: 'DELETE' }).catch(() => null)
-    setBusy(false)
+    setBusy(null)
     if (!res || (!res.ok && res.status !== 404)) return setError('Could not remove it.')
     onDone(null)
   }
@@ -74,7 +75,7 @@ export function HeardItem({ item, today, onDone }: { item: ProposalItem; today: 
           className="builder"
           onSubmit={(e) => {
             e.preventDefault()
-            keep({ state: 'testing', test_plan: plan, due_date: date })
+            keep({ state: 'testing', test_plan: plan, due_date: date }, 'test')
           }}
         >
           <div>
@@ -85,7 +86,7 @@ export function HeardItem({ item, today, onDone }: { item: ProposalItem; today: 
           </div>
           <DateChoice today={today} value={date} onChange={setDate} label="Verdict by" />
           <div className="row">
-            <button className="btn btn-primary" disabled={busy || !plan.trim() || !date}>Start the test</button>
+            <button className="btn btn-primary" disabled={!!busy || !plan.trim() || !date}>{busy === 'test' ? 'Starting...' : 'Start the test'}</button>
             <button type="button" className="btn btn-quiet" onClick={cancel}>Cancel</button>
           </div>
         </form>
@@ -103,27 +104,27 @@ export function HeardItem({ item, today, onDone }: { item: ProposalItem; today: 
         <div className="row">
           {isGuess ? (
             <>
-              <button className="btn btn-primary btn-small" disabled={busy} onClick={() => setMode('test')}>Turn into a test</button>
-              <button className="btn btn-small" disabled={busy} onClick={() => keep()}>Keep as a guess</button>
+              <button className="btn btn-primary btn-small" disabled={!!busy} onClick={() => setMode('test')}>Turn into a test</button>
+              <button className="btn btn-small" disabled={!!busy} onClick={() => keep({}, 'guess')}>{busy === 'guess' ? 'Saving...' : 'Keep as a guess'}</button>
             </>
           ) : (
             <>
-              <button className="btn btn-primary btn-small" disabled={busy} onClick={() => keep()}>
-                {isPromise ? (item.due_date ? 'Keep the date' : 'Keep it') : 'Remember'}
+              <button className="btn btn-primary btn-small" disabled={!!busy} onClick={() => keep()}>
+                {busy === 'keep' ? 'Saving...' : isPromise ? (item.due_date ? 'Keep the date' : 'Keep it') : 'Remember'}
               </button>
-              <button className="btn btn-small" disabled={busy} onClick={() => setMode('edit')}>{isPromise ? 'Change it' : 'Edit'}</button>
+              <button className="btn btn-small" disabled={!!busy} onClick={() => setMode('edit')}>{isPromise ? 'Change it' : 'Edit'}</button>
             </>
           )}
-          <button className="btn btn-small btn-quiet" disabled={busy} onClick={drop}>Don&apos;t keep</button>
+          <button className="btn btn-small btn-quiet" disabled={!!busy} onClick={drop}>{busy === 'drop' ? 'Removing...' : <>Don&apos;t keep</>}</button>
         </div>
       )}
       {mode === 'edit' && (
         <div className="row">
-          <button className="btn btn-primary btn-small" disabled={busy || !text.trim()}
+          <button className="btn btn-primary btn-small" disabled={!!busy || !text.trim()}
             onClick={() => keep({ content: text, ...(isPromise ? { due_date: date || null } : {}) })}>
-            Save and remember
+            {busy === 'keep' ? 'Saving...' : 'Save and remember'}
           </button>
-          <button className="btn btn-small btn-quiet" disabled={busy} onClick={cancel}>Cancel</button>
+          <button className="btn btn-small btn-quiet" disabled={!!busy} onClick={cancel}>Cancel</button>
         </div>
       )}
     </div>

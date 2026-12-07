@@ -31,7 +31,7 @@ export function RecordStrip({ days }: { days: Day[] }) {
     <div>
       <div className="strip" role="img" aria-label={`Last ${days.length} days: ${kept} kept, ${missed} missed`}>
         {days.map((d) => (
-          <i key={d.date} title={`${formatDay(d.date)}: ${d.kept} kept, ${d.missed} missed`} className={d.missed ? 'missed' : d.kept ? 'kept' : undefined} />
+          <i key={d.date} title={`${formatDay(d.date)}: ${d.kept} kept, ${d.missed} missed`} className={d.kept && d.missed ? 'mixed' : d.missed ? 'missed' : d.kept ? 'kept' : undefined} />
         ))}
       </div>
       <p className="small muted">
@@ -46,6 +46,7 @@ export function DateChoice({ today, value, onChange, label }: { today: string; v
   const id = useId()
   const choices = dateChoices(today)
   const [other, setOther] = useState(!!value && !choices.includes(value))
+  const [picked, setPicked] = useState(false)
   return (
     <fieldset className="date-choice">
       <legend>{label}</legend>
@@ -55,14 +56,14 @@ export function DateChoice({ today, value, onChange, label }: { today: string; v
             {formatDay(d)}
           </button>
         ))}
-        <button type="button" className="choice" aria-pressed={other} onClick={() => setOther(true)}>
+        <button type="button" className="choice" aria-pressed={other} onClick={() => { setOther(true); setPicked(true) }}>
           Other date
         </button>
       </div>
       {other && (
         <>
           <label htmlFor={id} className="sr-only">{label}</label>
-          <input id={id} type="date" min={today} value={value} onChange={(e) => onChange(e.target.value)} className="date-input" />
+          <input id={id} type="date" autoFocus={picked} min={today} value={value} onChange={(e) => onChange(e.target.value)} className="date-input" />
         </>
       )}
     </fieldset>
